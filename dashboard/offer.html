@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كاندي - إدارة العروض</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri&family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b8b;
+            --secondary-color: #ffd166;
+            --accent-color: #a663cc;
+            --dark-color: #6a0572;
+            --light-color: #fff9ec;
+            --text-color: #333333;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --sidebar-width: 280px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'El Messiri', sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+        
+        /* فقاعات متحركة في الخلفية */
+        .bubbles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 107, 139, 0.1);
+            animation: float 15s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0) rotate(0deg) scale(1); 
+            }
+            33% { 
+                transform: translateY(-30px) rotate(120deg) scale(1.1); 
+            }
+            66% { 
+                transform: translateY(20px) rotate(240deg) scale(0.9); 
+            }
+        }
+        
+        /* الشريط الجانبي */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(to bottom, var(--dark-color), var(--accent-color));
+            color: white;
+            padding: 20px 0;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .sidebar-header {
+            text-align: center;
+            padding: 20px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header .logo {
+            font-family: 'Amiri', serif;
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-header .logo span {
+            color: var(--secondary-color);
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        
+        .sidebar-menu a i {
+            margin-left: 10px;
+            font-size: 1.3rem;
+            width: 25px;
+            text-align: center;
+        }
+        
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-right: 5px solid var(--secondary-color);
+            color: var(--secondary-color);
+        }
+        
+        /* المحتوى الرئيسي */
+        .main-content {
+            margin-right: var(--sidebar-width);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .page-title {
+            color: var(--dark-color);
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-bottom: 0;
+        }
+        
+        .page-title i {
+            color: var(--primary-color);
+            margin-left: 15px;
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(45deg, var(--primary-color), #ff8fa3);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(255, 107, 139, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 107, 139, 0.4);
+            color: white;
+        }
+        
+        /* بطاقات الإحصائيات */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            border-top: 5px solid var(--primary-color);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-card:nth-child(2) {
+            border-top-color: var(--secondary-color);
+        }
+        
+        .stat-card:nth-child(3) {
+            border-top-color: var(--accent-color);
+        }
+        
+        .stat-card:nth-child(4) {
+            border-top-color: var(--dark-color);
+        }
+        
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 20px;
+            font-size: 2rem;
+            color: white;
+        }
+        
+        .stat-card:nth-child(1) .stat-icon {
+            background: linear-gradient(45deg, var(--primary-color), #ff8fa3);
+        }
+        
+        .stat-card:nth-child(2) .stat-icon {
+            background: linear-gradient(45deg, var(--secondary-color), #ffe08a);
+        }
+        
+        .stat-card:nth-child(3) .stat-icon {
+            background: linear-gradient(45deg, var(--accent-color), #c191e0);
+        }
+        
+        .stat-card:nth-child(4) .stat-icon {
+            background: linear-gradient(45deg, var(--dark-color), #8a2be2);
+        }
+        
+        .stat-info h3 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            margin-bottom: 5px;
+        }
+        
+        .stat-info p {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 0;
+        }
+        
+        /* بطاقات العروض */
+        .offers-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .offer-card {
+            background-color: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border-top: 5px solid var(--primary-color);
+            position: relative;
+        }
+        
+        .offer-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .offer-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .offer-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 20px;
+            font-size: 2.2rem;
+            color: white;
+            background: linear-gradient(45deg, var(--primary-color), #ff8fa3);
+        }
+        
+        .offer-info h3 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            margin-bottom: 5px;
+        }
+        
+        .offer-info p {
+            color: #666;
+            margin-bottom: 0;
+        }
+        
+        .offer-body {
+            padding: 20px;
+        }
+        
+        .offer-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .offer-detail-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .detail-value {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            line-height: 1;
+        }
+        
+        .detail-label {
+            font-size: 0.9rem;
+            color: #777;
+            margin-top: 5px;
+        }
+        
+        .offer-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .offer-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-action {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-action i {
+            margin-left: 5px;
+        }
+        
+        .btn-view {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-edit {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-delete {
+            background-color: #ff4757;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* شارة العرض المميز */
+        .offer-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(45deg, var(--secondary-color), #ffe08a);
+            color: var(--dark-color);
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            z-index: 2;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* حالة العرض */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background-color: rgba(6, 214, 160, 0.15);
+            color: #06d6a0;
+        }
+        
+        .status-upcoming {
+            background-color: rgba(17, 138, 178, 0.15);
+            color: #118ab2;
+        }
+        
+        .status-expired {
+            background-color: rgba(255, 71, 87, 0.15);
+            color: #ff4757;
+        }
+        
+        /* النوافذ المنبثقة */
+        .modal-content {
+            border-radius: 15px;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            background: linear-gradient(to right, var(--dark-color), var(--accent-color));
+            color: white;
+            border-bottom: none;
+            padding: 20px 25px;
+        }
+        
+        .modal-title {
+            font-weight: 900;
+            font-size: 1.6rem;
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .form-label {
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 8px;
+        }
+        
+        .form-control, .form-select, .form-textarea {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .form-control:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(255, 107, 139, 0.25);
+        }
+        
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .offer-preview {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: var(--light-color);
+            border-radius: 10px;
+            border: 2px dashed #ddd;
+        }
+        
+        .offer-preview-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 2.5rem;
+            color: white;
+            background: linear-gradient(45deg, var(--primary-color), #ff8fa3);
+        }
+        
+        .discount-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(45deg, var(--secondary-color), #ffe08a);
+            color: var(--dark-color);
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+        
+        .date-input-container {
+            position: relative;
+        }
+        
+        .date-input-container i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            pointer-events: none;
+        }
+        
+        .date-input-container input {
+            padding-right: 15px;
+            padding-left: 45px;
+        }
+        
+        .modal-footer {
+            border-top: 1px solid #eee;
+            padding: 20px 25px;
+        }
+        
+        .btn-cancel {
+            background-color: #f8f9fa;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        
+        .btn-cancel:hover {
+            background-color: #e9ecef;
+            color: #666;
+        }
+        
+        /* تصميم للهواتف */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                margin-bottom: 20px;
+            }
+            
+            .main-content {
+                margin-right: 0;
+            }
+            
+            .sidebar-menu {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .sidebar-menu li {
+                margin: 0 5px;
+            }
+            
+            .sidebar-menu a {
+                padding: 10px 15px;
+                font-size: 1rem;
+            }
+            
+            .offers-container {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+            
+            .offer-card {
+                margin-bottom: 20px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .page-title {
+                margin-bottom: 20px;
+            }
+            
+            .stats-container {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .stat-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .stat-icon {
+                margin-left: 0;
+                margin-bottom: 15px;
+            }
+            
+            .offers-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .offer-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .offer-icon {
+                margin-left: 0;
+                margin-bottom: 15px;
+            }
+            
+            .offer-actions {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .offers-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-dialog {
+                margin: 10px;
+            }
+        }
+        
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--dark-color);
+        }
+        
+        /* رسالة عندما لا يوجد عروض */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #777;
+            grid-column: 1 / -1;
+        }
+        
+        .empty-state i {
+            font-size: 5rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #999;
+        }
+        
+        /* تأثير الخصم */
+        .discount-ribbon {
+            position: absolute;
+            top: 15px;
+            right: -30px;
+            background: linear-gradient(45deg, var(--primary-color), #ff8fa3);
+            color: white;
+            padding: 8px 30px;
+            transform: rotate(45deg);
+            font-weight: 900;
+            font-size: 1rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+        
+        /* شريط البحث */
+        .search-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            padding-right: 50px;
+            padding-left: 15px;
+        }
+        
+        .search-btn {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 50px;
+            background: none;
+            border: none;
+            color: #666;
+        }
+        
+        /* فلتر العروض */
+        .filters-container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .filter-label {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .filter-select {
+            padding: 8px 15px;
+            border-radius: 10px;
+            border: 2px solid #eee;
+            background-color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- الفقاعات المتحركة -->
+    <div class="bubbles" id="bubbles"></div>
+    
+    <!-- الشريط الجانبي -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1 class="logo">كن<span>دي</span></h1>
+            <p class="mb-0">لوحة تحكم إدارة العروض</p>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li>
+                <a href="index.html">
+                    <i class="fas fa-home"></i>الرئيسية
+                </a>
+            </li>
+            <li>
+                <a href="products.html">
+                    <i class="fas fa-box"></i>المنتجات
+                </a>
+            </li>
+            <li>
+                <a href="categories.html">
+                    <i class="fas fa-tags"></i>الفئات
+                </a>
+            </li>
+            <li>
+                <a href="reservations.html">
+                    <i class="fas fa-calendar-check"></i>الحجوزات
+                </a>
+            </li>
+            <li>
+                <a href="orders.html">
+                    <i class="fas fa-shopping-cart"></i>الطلبات
+                </a>
+            </li>
+            <li>
+                <a href="#" class="active">
+                    <i class="fas fa-percentage"></i>العروض
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-users"></i>العملاء
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-chart-bar"></i>التقارير
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-cog"></i>الإعدادات
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-sign-out-alt"></i>تسجيل الخروج
+                </a>
+            </li>
+        </ul>
+    </div>
+    
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <!-- العنوان والأزرار -->
+        <div class="header">
+            <h1 class="page-title">
+                <i class="fas fa-percentage"></i>إدارة عروض كاندي
+            </h1>
+            <button type="button" class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addOfferModal">
+                <i class="fas fa-plus-circle"></i> عرض جديد
+            </button>
+        </div>
+        
+        <!-- بطاقات الإحصائيات -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="total-offers">8</h3>
+                    <p>إجمالي العروض</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>5</h3>
+                    <p>عروض نشطة</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>2</h3>
+                    <p>عروض قادمة</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>35<small>%</small></h3>
+                    <p>متوسط الخصم</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- فلتر العروض -->
+        <div class="filters-container">
+            <div class="search-container">
+                <input type="text" class="form-control search-input" id="searchQuery" placeholder="ابحث عن عرض...">
+                <button class="search-btn" type="button">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            
+            <div class="filter-group">
+                <span class="filter-label">تصفية بحالة العرض:</span>
+                <select class="filter-select" id="statusFilter">
+                    <option value="all">جميع الحالات</option>
+                    <option value="active">نشطة</option>
+                    <option value="upcoming">قادمة</option>
+                    <option value="expired">منتهية</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <span class="filter-label">تصفية بنوع العرض:</span>
+                <select class="filter-select" id="typeFilter">
+                    <option value="all">جميع الأنواع</option>
+                    <option value="discount">خصم</option>
+                    <option value="bundle">عرض حزمة</option>
+                    <option value="special">عرض خاص</option>
+                </select>
+            </div>
+            
+            <button type="button" class="btn btn-primary-custom btn-sm" id="applyFilters">
+                <i class="fas fa-filter"></i> تطبيق التصفية
+            </button>
+        </div>
+        
+        <!-- بطاقات العروض -->
+        <div class="offers-container" id="offers-container">
+            <!-- العروض سيتم إضافتها هنا عبر JavaScript -->
+        </div>
+    </div>
+    
+    <!-- نافذة إضافة عرض -->
+    <div class="modal fade" id="addOfferModal" tabindex="-1" aria-labelledby="addOfferModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addOfferModalLabel">
+                        <i class="fas fa-plus-circle"></i> إضافة عرض جديد
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="addOfferForm">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="offerName" class="form-label">اسم العرض</label>
+                                <input type="text" class="form-control" id="offerName" placeholder="أدخل اسم العرض" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="offerType" class="form-label">نوع العرض</label>
+                                <select class="form-select" id="offerType" required>
+                                    <option value="" selected disabled>اختر نوع العرض</option>
+                                    <option value="discount">خصم على السعر</option>
+                                    <option value="bundle">عرض حزمة (اشتري واحصل على)</option>
+                                    <option value="special">عرض خاص</option>
+                                    <option value="seasonal">عرض موسمي</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="offerDiscount" class="form-label">قيمة الخصم</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="offerDiscount" placeholder="أدخل قيمة الخصم" min="0" max="100" step="0.1" required>
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="offerCode" class="form-label">كود العرض (اختياري)</label>
+                                <input type="text" class="form-control" id="offerCode" placeholder="أدخل كود العرض">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="offerDescription" class="form-label">وصف العرض</label>
+                            <textarea class="form-control" id="offerDescription" rows="3" placeholder="أدخل وصفًا للعرض"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="offerStartDate" class="form-label">تاريخ البدء</label>
+                                <div class="date-input-container">
+                                    <input type="date" class="form-control" id="offerStartDate" required>
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="offerEndDate" class="form-label">تاريخ الانتهاء</label>
+                                <div class="date-input-container">
+                                    <input type="date" class="form-control" id="offerEndDate" required>
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="offerStatus" class="form-label">حالة العرض</label>
+                                <select class="form-select" id="offerStatus">
+                                    <option value="active" selected>نشط</option>
+                                    <option value="upcoming">قادم</option>
+                                    <option value="inactive">غير نشط</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="offerPriority" class="form-label">أولوية العرض</label>
+                                <select class="form-select" id="offerPriority">
+                                    <option value="normal" selected>عادي</option>
+                                    <option value="high">مرتفع</option>
+                                    <option value="featured">مميز</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="offerProducts" class="form-label">المنتجات المشمولة (اختياري)</label>
+                            <textarea class="form-control" id="offerProducts" rows="2" placeholder="أدخل أسماء المنتجات المشمولة في العرض، مفصولة بفاصلة"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">معاينة العرض</label>
+                            <div class="offer-preview">
+                                <div class="offer-preview-icon">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                                <div class="discount-badge" id="discountPreview">25%</div>
+                                <h4 id="offerNamePreview">اسم العرض</h4>
+                                <p id="offerDatesPreview">من 2023-06-01 إلى 2023-06-30</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-primary-custom">إضافة العرض</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة عرض العرض -->
+    <div class="modal fade" id="viewOfferModal" tabindex="-1" aria-labelledby="viewOfferModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="viewOfferModalLabel">
+                        <i class="fas fa-eye"></i> عرض تفاصيل العرض
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-4">
+                        <div class="offer-preview-icon mx-auto mb-3">
+                            <i id="viewOfferIcon"></i>
+                        </div>
+                        <div class="discount-badge mb-3" id="viewOfferDiscount"></div>
+                        <h3 id="viewOfferName" class="mb-2"></h3>
+                        <span id="viewOfferStatus" class="status-badge mb-3"></span>
+                        <p id="viewOfferCode" class="text-muted"></p>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>نوع العرض:</strong>
+                            <p id="viewOfferType" class="mb-0 fw-bold"></p>
+                        </div>
+                        <div class="col-6">
+                            <strong>أولوية العرض:</strong>
+                            <p id="viewOfferPriority" class="mb-0 fw-bold"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>تاريخ البدء:</strong>
+                            <p id="viewOfferStartDate" class="mb-0"></p>
+                        </div>
+                        <div class="col-6">
+                            <strong>تاريخ الانتهاء:</strong>
+                            <p id="viewOfferEndDate" class="mb-0"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>الوصف:</strong>
+                        <p id="viewOfferDescription" class="mb-0"></p>
+                    </div>
+                    
+                    <div class="mb-3" id="viewOfferProductsContainer">
+                        <strong>المنتجات المشمولة:</strong>
+                        <p id="viewOfferProducts" class="mb-0"></p>
+                    </div>
+                    
+                    <div class="mb-0">
+                        <strong>تاريخ الإضافة:</strong>
+                        <p id="viewOfferDate" class="mb-0"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary-custom" data-bs-dismiss="modal">تم</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة تعديل العرض -->
+    <div class="modal fade" id="editOfferModal" tabindex="-1" aria-labelledby="editOfferModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editOfferModalLabel">
+                        <i class="fas fa-edit"></i> تعديل العرض
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="editOfferForm">
+                    <input type="hidden" id="editOfferId">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="editOfferName" class="form-label">اسم العرض</label>
+                                <input type="text" class="form-control" id="editOfferName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="editOfferType" class="form-label">نوع العرض</label>
+                                <select class="form-select" id="editOfferType" required>
+                                    <option value="discount">خصم على السعر</option>
+                                    <option value="bundle">عرض حزمة (اشتري واحصل على)</option>
+                                    <option value="special">عرض خاص</option>
+                                    <option value="seasonal">عرض موسمي</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="editOfferDiscount" class="form-label">قيمة الخصم</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="editOfferDiscount" min="0" max="100" step="0.1" required>
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="editOfferCode" class="form-label">كود العرض (اختياري)</label>
+                                <input type="text" class="form-control" id="editOfferCode">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="editOfferDescription" class="form-label">وصف العرض</label>
+                            <textarea class="form-control" id="editOfferDescription" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="editOfferStartDate" class="form-label">تاريخ البدء</label>
+                                <div class="date-input-container">
+                                    <input type="date" class="form-control" id="editOfferStartDate" required>
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="editOfferEndDate" class="form-label">تاريخ الانتهاء</label>
+                                <div class="date-input-container">
+                                    <input type="date" class="form-control" id="editOfferEndDate" required>
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="editOfferStatus" class="form-label">حالة العرض</label>
+                                <select class="form-select" id="editOfferStatus">
+                                    <option value="active">نشط</option>
+                                    <option value="upcoming">قادم</option>
+                                    <option value="inactive">غير نشط</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="editOfferPriority" class="form-label">أولوية العرض</label>
+                                <select class="form-select" id="editOfferPriority">
+                                    <option value="normal">عادي</option>
+                                    <option value="high">مرتفع</option>
+                                    <option value="featured">مميز</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="editOfferProducts" class="form-label">المنتجات المشمولة (اختياري)</label>
+                            <textarea class="form-control" id="editOfferProducts" rows="2" placeholder="أدخل أسماء المنتجات المشمولة في العرض، مفصولة بفاصلة"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">معاينة العرض</label>
+                            <div class="offer-preview">
+                                <div class="offer-preview-icon">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                                <div class="discount-badge" id="editDiscountPreview">25%</div>
+                                <h4 id="editOfferNamePreview">اسم العرض</h4>
+                                <p id="editOfferDatesPreview">من 2023-06-01 إلى 2023-06-30</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-primary-custom">حفظ التعديلات</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة تأكيد الحذف -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteConfirmModalLabel">
+                        <i class="fas fa-exclamation-triangle text-danger"></i> تأكيد الحذف
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-trash-alt text-danger" style="font-size: 4rem;"></i>
+                        <h4 class="mt-3">هل أنت متأكد من حذف هذا العرض؟</h4>
+                        <p>سيتم حذف العرض <strong id="offerToDeleteName"></strong> بشكل دائم ولا يمكن التراجع عن هذا الإجراء.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">نعم، احذف العرض</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS و jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // بيانات العروض الأولية
+        let offers = [
+            {
+                id: 1,
+                name: "خصم افتتاح المتجر",
+                type: "discount",
+                discount: 30,
+                code: "OPEN30",
+                description: "خصم خاص بمناسبة افتتاح متجر كاندي. خصم 30% على جميع المنتجات.",
+                startDate: "2023-06-01",
+                endDate: "2023-06-30",
+                status: "active",
+                priority: "featured",
+                products: "جميع المنتجات",
+                dateAdded: "2023-05-25",
+                icon: "fas fa-percentage"
+            },
+            {
+                id: 2,
+                name: "عرض حزمة الحلويات",
+                type: "bundle",
+                discount: 25,
+                code: "BUNDLE25",
+                description: "اشتري 2 كيلو من الحلويات الشرقية واحصل على كيلو إضافي مجاناً.",
+                startDate: "2023-06-15",
+                endDate: "2023-07-15",
+                status: "upcoming",
+                priority: "high",
+                products: "الحلويات الشرقية",
+                dateAdded: "2023-06-10",
+                icon: "fas fa-gift"
+            },
+            {
+                id: 3,
+                name: "خصم نهاية الأسبوع",
+                type: "discount",
+                discount: 20,
+                code: "WEEKEND20",
+                description: "خصم 20% كل يوم جمعة وسبت على جميع أنواع الشوكولاتة.",
+                startDate: "2023-05-01",
+                endDate: "2023-12-31",
+                status: "active",
+                priority: "normal",
+                products: "الشوكولاتة بأنواعها",
+                dateAdded: "2023-04-20",
+                icon: "fas fa-calendar-week"
+            },
+            {
+                id: 4,
+                name: "عرض العيد",
+                type: "seasonal",
+                discount: 35,
+                code: "EID35",
+                description: "عرض خاص بمناسبة عيد الفطر. خصم 35% على جميع الكعك والمعجنات.",
+                startDate: "2023-06-20",
+                endDate: "2023-06-30",
+                status: "upcoming",
+                priority: "featured",
+                products: "الكعك والمعجنات",
+                dateAdded: "2023-06-05",
+                icon: "fas fa-star"
+            },
+            {
+                id: 5,
+                name: "خصم العملاء الدائمين",
+                type: "special",
+                discount: 15,
+                code: "LOYAL15",
+                description: "خصم خاص للعملاء الدائمين بنسبة 15% على جميع المشتريات.",
+                startDate: "2023-01-01",
+                endDate: "2023-12-31",
+                status: "active",
+                priority: "normal",
+                products: "جميع المنتجات",
+                dateAdded: "2023-01-01",
+                icon: "fas fa-crown"
+            },
+            {
+                id: 6,
+                name: "عرض الصيف",
+                type: "seasonal",
+                discount: 40,
+                code: "SUMMER40",
+                description: "خصم 40% على جميع المثلجات والمشروبات الباردة.",
+                startDate: "2023-07-01",
+                endDate: "2023-08-31",
+                status: "upcoming",
+                priority: "high",
+                products: "المثلجات والمشروبات الباردة",
+                dateAdded: "2023-06-15",
+                icon: "fas fa-sun"
+            },
+            {
+                id: 7,
+                name: "خصم الطلبات الكبيرة",
+                type: "special",
+                discount: 20,
+                code: "BULK20",
+                description: "خصم 20% على الطلبات التي تزيد قيمتها عن 500 ريال.",
+                startDate: "2023-05-10",
+                endDate: "2023-08-10",
+                status: "active",
+                priority: "normal",
+                products: "جميع المنتجات",
+                dateAdded: "2023-05-01",
+                icon: "fas fa-shopping-cart"
+            },
+            {
+                id: 8,
+                name: "عرض رمضان منتهي",
+                type: "seasonal",
+                discount: 30,
+                code: "RAMADAN30",
+                description: "عرض خاص بمناسبة شهر رمضان المبارك (منتهي).",
+                startDate: "2023-03-23",
+                endDate: "2023-04-21",
+                status: "expired",
+                priority: "normal",
+                products: "الحلويات الشرقية والمشروبات",
+                dateAdded: "2023-03-10",
+                icon: "fas fa-moon"
+            }
+        ];
+        
+        // أيقونات حسب نوع العرض
+        const offerIcons = {
+            'discount': 'fas fa-percentage',
+            'bundle': 'fas fa-gift',
+            'special': 'fas fa-star',
+            'seasonal': 'fas fa-calendar-alt'
+        };
+        
+        // ألوان الأيقونات حسب أولوية العرض
+        const offerColors = {
+            'normal': 'linear-gradient(45deg, var(--primary-color), #ff8fa3)',
+            'high': 'linear-gradient(45deg, var(--accent-color), #c191e0)',
+            'featured': 'linear-gradient(45deg, var(--secondary-color), #ffe08a)'
+        };
+        
+        // متغير لتخزين العرض الذي سيتم حذفه
+        let offerToDelete = null;
+        
+        // إنشاء فقاعات متحركة عشوائية
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            const colors = [
+                'rgba(255, 107, 139, 0.1)',
+                'rgba(255, 209, 102, 0.1)',
+                'rgba(166, 99, 204, 0.1)',
+                'rgba(106, 5, 114, 0.1)'
+            ];
+            
+            for (let i = 0; i < 20; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                
+                // أحجام وأماكن وألوان عشوائية
+                const size = Math.random() * 60 + 10;
+                const colorIndex = Math.floor(Math.random() * colors.length);
+                
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.top = `${Math.random() * 100}%`;
+                bubble.style.background = colors[colorIndex];
+                bubble.style.animationDelay = `${Math.random() * 15}s`;
+                bubble.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+        
+        // تحديث معاينة العرض في نموذج الإضافة
+        function updateOfferPreview() {
+            const discount = document.getElementById('offerDiscount').value || 25;
+            const name = document.getElementById('offerName').value || 'اسم العرض';
+            const startDate = document.getElementById('offerStartDate').value || '2023-06-01';
+            const endDate = document.getElementById('offerEndDate').value || '2023-06-30';
+            
+            // تنسيق التواريخ
+            const startDateObj = new Date(startDate);
+            const endDateObj = new Date(endDate);
+            const formattedStartDate = startDateObj.toLocaleDateString('ar-SA');
+            const formattedEndDate = endDateObj.toLocaleDateString('ar-SA');
+            
+            document.getElementById('discountPreview').textContent = `${discount}%`;
+            document.getElementById('offerNamePreview').textContent = name;
+            document.getElementById('offerDatesPreview').textContent = `من ${formattedStartDate} إلى ${formattedEndDate}`;
+        }
+        
+        // تحديث معاينة العرض في نموذج التعديل
+        function updateEditOfferPreview() {
+            const discount = document.getElementById('editOfferDiscount').value || 25;
+            const name = document.getElementById('editOfferName').value || 'اسم العرض';
+            const startDate = document.getElementById('editOfferStartDate').value || '2023-06-01';
+            const endDate = document.getElementById('editOfferEndDate').value || '2023-06-30';
+            
+            // تنسيق التواريخ
+            const startDateObj = new Date(startDate);
+            const endDateObj = new Date(endDate);
+            const formattedStartDate = startDateObj.toLocaleDateString('ar-SA');
+            const formattedEndDate = endDateObj.toLocaleDateString('ar-SA');
+            
+            document.getElementById('editDiscountPreview').textContent = `${discount}%`;
+            document.getElementById('editOfferNamePreview').textContent = name;
+            document.getElementById('editOfferDatesPreview').textContent = `من ${formattedStartDate} إلى ${formattedEndDate}`;
+        }
+        
+        // عرض العروض في الصفحة
+        function renderOffers() {
+            const container = document.getElementById('offers-container');
+            
+            // تفريغ الحاوية
+            container.innerHTML = '';
+            
+            // التحقق إذا كانت هناك عروض
+            if (offers.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-percentage"></i>
+                        <h3>لا توجد عروض</h3>
+                        <p>قم بإضافة عرض جديد لعرضه هنا</p>
+                        <button type="button" class="btn btn-primary-custom mt-3" data-bs-toggle="modal" data-bs-target="#addOfferModal">
+                            <i class="fas fa-plus-circle"></i> إضافة أول عرض
+                        </button>
+                    </div>
+                `;
+                updateStatistics();
+                return;
+            }
+            
+            // تحديث الإحصائيات
+            updateStatistics();
+            
+            // عرض كل العروض
+            offers.forEach((offer, index) => {
+                // تنسيق التواريخ
+                const startDateObj = new Date(offer.startDate);
+                const endDateObj = new Date(offer.endDate);
+                const formattedStartDate = startDateObj.toLocaleDateString('ar-SA');
+                const formattedEndDate = endDateObj.toLocaleDateString('ar-SA');
+                
+                // تحديد حالة العرض بناءً على التاريخ
+                let statusText = '';
+                let statusClass = '';
+                let currentStatus = offer.status;
+                
+                // إذا كانت حالة العرض نشطة لكن انتهى تاريخها، نغير الحالة إلى منتهية
+                const today = new Date();
+                if (currentStatus === 'active' && endDateObj < today) {
+                    currentStatus = 'expired';
+                }
+                
+                // تحديد نص ولون الحالة
+                switch(currentStatus) {
+                    case 'active':
+                        statusText = 'نشط';
+                        statusClass = 'status-active';
+                        break;
+                    case 'upcoming':
+                        statusText = 'قادم';
+                        statusClass = 'status-upcoming';
+                        break;
+                    case 'expired':
+                        statusText = 'منتهي';
+                        statusClass = 'status-expired';
+                        break;
+                    case 'inactive':
+                        statusText = 'غير نشط';
+                        statusClass = 'status-expired';
+                        break;
+                }
+                
+                // تحديد نوع العرض
+                let typeText = '';
+                switch(offer.type) {
+                    case 'discount':
+                        typeText = 'خصم';
+                        break;
+                    case 'bundle':
+                        typeText = 'عرض حزمة';
+                        break;
+                    case 'special':
+                        typeText = 'عرض خاص';
+                        break;
+                    case 'seasonal':
+                        typeText = 'عرض موسمي';
+                        break;
+                }
+                
+                // تحديد أولوية العرض
+                let priorityText = '';
+                switch(offer.priority) {
+                    case 'normal':
+                        priorityText = 'عادي';
+                        break;
+                    case 'high':
+                        priorityText = 'مرتفع';
+                        break;
+                    case 'featured':
+                        priorityText = 'مميز';
+                        break;
+                }
+                
+                // إنشاء بطاقة العرض
+                const card = document.createElement('div');
+                card.className = 'offer-card';
+                
+                // إضافة شارة العرض المميز إذا كانت الأولوية مميزة
+                if (offer.priority === 'featured') {
+                    card.innerHTML += `<div class="offer-badge">مميز</div>`;
+                }
+                
+                // إضافة شارة الخصم
+                card.innerHTML += `<div class="discount-ribbon">${offer.discount}%</div>`;
+                
+                card.innerHTML += `
+                    <div class="offer-header">
+                        <div class="offer-icon" style="background: ${offerColors[offer.priority]};">
+                            <i class="${offer.icon}"></i>
+                        </div>
+                        <div class="offer-info">
+                            <h3>${offer.name}</h3>
+                            <p><span class="status-badge ${statusClass}">${statusText}</span> • ${typeText}</p>
+                        </div>
+                    </div>
+                    <div class="offer-body">
+                        <p class="offer-description">${offer.description}</p>
+                        
+                        <div class="offer-details">
+                            <div class="offer-detail-item">
+                                <div class="detail-value">${offer.discount}%</div>
+                                <div class="detail-label">الخصم</div>
+                            </div>
+                            <div class="offer-detail-item">
+                                <div class="detail-value">${formattedStartDate}</div>
+                                <div class="detail-label">البداية</div>
+                            </div>
+                            <div class="offer-detail-item">
+                                <div class="detail-value">${formattedEndDate}</div>
+                                <div class="detail-label">النهاية</div>
+                            </div>
+                        </div>
+                        
+                        <div class="offer-actions">
+                            <button type="button" class="btn-action btn-view" onclick="viewOffer(${offer.id})">
+                                <i class="fas fa-eye"></i> عرض
+                            </button>
+                            <button type="button" class="btn-action btn-edit" onclick="editOffer(${offer.id})">
+                                <i class="fas fa-edit"></i> تعديل
+                            </button>
+                            <button type="button" class="btn-action btn-delete" onclick="confirmDelete(${offer.id})">
+                                <i class="fas fa-trash"></i> حذف
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+        
+        // تحديث الإحصائيات
+        function updateStatistics() {
+            const totalOffers = offers.length;
+            const activeOffers = offers.filter(o => {
+                const endDate = new Date(o.endDate);
+                const today = new Date();
+                return o.status === 'active' && endDate >= today;
+            }).length;
+            
+            const upcomingOffers = offers.filter(o => {
+                const startDate = new Date(o.startDate);
+                const today = new Date();
+                return o.status === 'upcoming' && startDate > today;
+            }).length;
+            
+            const avgDiscount = offers.length > 0 
+                ? (offers.reduce((sum, offer) => sum + offer.discount, 0) / offers.length).toFixed(0)
+                : 0;
+            
+            // تحديث عناصر الإحصائيات
+            document.getElementById('total-offers').textContent = totalOffers;
+            document.querySelectorAll('.stat-card:nth-child(2) h3')[0].textContent = activeOffers;
+            document.querySelectorAll('.stat-card:nth-child(3) h3')[0].textContent = upcomingOffers;
+            document.querySelectorAll('.stat-card:nth-child(4) h3')[0].textContent = avgDiscount;
+        }
+        
+        // إضافة عرض جديد
+        document.getElementById('addOfferForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // جمع بيانات العرض
+            const newOffer = {
+                id: offers.length > 0 ? Math.max(...offers.map(o => o.id)) + 1 : 1,
+                name: document.getElementById('offerName').value,
+                type: document.getElementById('offerType').value,
+                discount: parseFloat(document.getElementById('offerDiscount').value),
+                code: document.getElementById('offerCode').value || '',
+                description: document.getElementById('offerDescription').value,
+                startDate: document.getElementById('offerStartDate').value,
+                endDate: document.getElementById('offerEndDate').value,
+                status: document.getElementById('offerStatus').value,
+                priority: document.getElementById('offerPriority').value,
+                products: document.getElementById('offerProducts').value || 'جميع المنتجات',
+                dateAdded: new Date().toISOString().split('T')[0],
+                icon: offerIcons[document.getElementById('offerType').value]
+            };
+            
+            // إضافة العرض للقائمة
+            offers.push(newOffer);
+            
+            // إعادة عرض العروض
+            renderOffers();
+            
+            // إغلاق النافذة المنبثقة
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addOfferModal'));
+            modal.hide();
+            
+            // إعادة تعيين النموذج
+            document.getElementById('addOfferForm').reset();
+            
+            // تعيين تاريخ اليوم وغدا كقيم افتراضية
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            
+            const todayStr = today.toISOString().split('T')[0];
+            const tomorrowStr = tomorrow.toISOString().split('T')[0];
+            
+            document.getElementById('offerStartDate').value = todayStr;
+            document.getElementById('offerEndDate').value = tomorrowStr;
+            
+            // تحديث المعاينة
+            updateOfferPreview();
+            
+            // عرض رسالة نجاح
+            showAlert('تم إضافة العرض بنجاح!', 'success');
+        });
+        
+        // عرض تفاصيل العرض
+        function viewOffer(id) {
+            const offer = offers.find(o => o.id === id);
+            if (!offer) return;
+            
+            // تنسيق التواريخ
+            const startDateObj = new Date(offer.startDate);
+            const endDateObj = new Date(offer.endDate);
+            const formattedStartDate = startDateObj.toLocaleDateString('ar-SA', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            const formattedEndDate = endDateObj.toLocaleDateString('ar-SA', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            const addedDateObj = new Date(offer.dateAdded);
+            const formattedAddedDate = addedDateObj.toLocaleDateString('ar-SA', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // تحديد حالة العرض
+            let statusText = '';
+            let statusClass = '';
+            let currentStatus = offer.status;
+            
+            // إذا كانت حالة العرض نشطة لكن انتهى تاريخها، نغير الحالة إلى منتهية
+            const today = new Date();
+            if (currentStatus === 'active' && endDateObj < today) {
+                currentStatus = 'expired';
+            }
+            
+            switch(currentStatus) {
+                case 'active':
+                    statusText = 'نشط';
+                    statusClass = 'status-active';
+                    break;
+                case 'upcoming':
+                    statusText = 'قادم';
+                    statusClass = 'status-upcoming';
+                    break;
+                case 'expired':
+                    statusText = 'منتهي';
+                    statusClass = 'status-expired';
+                    break;
+                case 'inactive':
+                    statusText = 'غير نشط';
+                    statusClass = 'status-expired';
+                    break;
+            }
+            
+            // تحديد نوع العرض
+            let typeText = '';
+            switch(offer.type) {
+                case 'discount':
+                    typeText = 'خصم على السعر';
+                    break;
+                case 'bundle':
+                    typeText = 'عرض حزمة';
+                    break;
+                case 'special':
+                    typeText = 'عرض خاص';
+                    break;
+                case 'seasonal':
+                    typeText = 'عرض موسمي';
+                    break;
+            }
+            
+            // تحديد أولوية العرض
+            let priorityText = '';
+            switch(offer.priority) {
+                case 'normal':
+                    priorityText = 'عادي';
+                    break;
+                case 'high':
+                    priorityText = 'مرتفع';
+                    break;
+                case 'featured':
+                    priorityText = 'مميز';
+                    break;
+            }
+            
+            // تعبئة البيانات في النافذة المنبثقة
+            document.getElementById('viewOfferName').textContent = offer.name;
+            document.getElementById('viewOfferIcon').className = offer.icon;
+            document.getElementById('viewOfferDiscount').textContent = `${offer.discount}%`;
+            document.getElementById('viewOfferStatus').textContent = statusText;
+            document.getElementById('viewOfferStatus').className = `status-badge ${statusClass}`;
+            
+            if (offer.code) {
+                document.getElementById('viewOfferCode').textContent = `كود العرض: ${offer.code}`;
+            } else {
+                document.getElementById('viewOfferCode').textContent = 'لا يوجد كود';
+            }
+            
+            document.getElementById('viewOfferType').textContent = typeText;
+            document.getElementById('viewOfferPriority').textContent = priorityText;
+            document.getElementById('viewOfferStartDate').textContent = formattedStartDate;
+            document.getElementById('viewOfferEndDate').textContent = formattedEndDate;
+            document.getElementById('viewOfferDescription').textContent = offer.description;
+            
+            // المنتجات المشمولة
+            const productsContainer = document.getElementById('viewOfferProductsContainer');
+            const productsElement = document.getElementById('viewOfferProducts');
+            
+            if (offer.products && offer.products.trim() !== '') {
+                productsElement.textContent = offer.products;
+                productsContainer.style.display = 'block';
+            } else {
+                productsContainer.style.display = 'none';
+            }
+            
+            document.getElementById('viewOfferDate').textContent = formattedAddedDate;
+            
+            // عرض النافذة المنبثقة
+            const viewModal = new bootstrap.Modal(document.getElementById('viewOfferModal'));
+            viewModal.show();
+        }
+        
+        // تعديل عرض
+        function editOffer(id) {
+            const offer = offers.find(o => o.id === id);
+            if (!offer) return;
+            
+            // تعبئة البيانات في نموذج التعديل
+            document.getElementById('editOfferId').value = offer.id;
+            document.getElementById('editOfferName').value = offer.name;
+            document.getElementById('editOfferType').value = offer.type;
+            document.getElementById('editOfferDiscount').value = offer.discount;
+            document.getElementById('editOfferCode').value = offer.code || '';
+            document.getElementById('editOfferDescription').value = offer.description;
+            document.getElementById('editOfferStartDate').value = offer.startDate;
+            document.getElementById('editOfferEndDate').value = offer.endDate;
+            document.getElementById('editOfferStatus').value = offer.status;
+            document.getElementById('editOfferPriority').value = offer.priority;
+            document.getElementById('editOfferProducts').value = offer.products;
+            
+            // تحديث معاينة العرض
+            updateEditOfferPreview();
+            
+            // عرض النافذة المنبثقة
+            const editModal = new bootstrap.Modal(document.getElementById('editOfferModal'));
+            editModal.show();
+        }
+        
+        // حفظ التعديلات
+        document.getElementById('editOfferForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = parseInt(document.getElementById('editOfferId').value);
+            const offerIndex = offers.findIndex(o => o.id === id);
+            
+            if (offerIndex === -1) return;
+            
+            // تحديث بيانات العرض
+            offers[offerIndex].name = document.getElementById('editOfferName').value;
+            offers[offerIndex].type = document.getElementById('editOfferType').value;
+            offers[offerIndex].discount = parseFloat(document.getElementById('editOfferDiscount').value);
+            offers[offerIndex].code = document.getElementById('editOfferCode').value;
+            offers[offerIndex].description = document.getElementById('editOfferDescription').value;
+            offers[offerIndex].startDate = document.getElementById('editOfferStartDate').value;
+            offers[offerIndex].endDate = document.getElementById('editOfferEndDate').value;
+            offers[offerIndex].status = document.getElementById('editOfferStatus').value;
+            offers[offerIndex].priority = document.getElementById('editOfferPriority').value;
+            offers[offerIndex].products = document.getElementById('editOfferProducts').value;
+            offers[offerIndex].icon = offerIcons[document.getElementById('editOfferType').value];
+            
+            // إعادة عرض العروض
+            renderOffers();
+            
+            // إغلاق النافذة المنبثقة
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editOfferModal'));
+            modal.hide();
+            
+            // عرض رسالة نجاح
+            showAlert('تم تعديل العرض بنجاح!', 'success');
+        });
+        
+        // تأكيد الحذف
+        function confirmDelete(id) {
+            const offer = offers.find(o => o.id === id);
+            if (!offer) return;
+            
+            offerToDelete = id;
+            document.getElementById('offerToDeleteName').textContent = offer.name;
+            
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+            deleteModal.show();
+        }
+        
+        // تنفيذ الحذف
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+            if (!offerToDelete) return;
+            
+            // حذف العرض من المصفوفة
+            offers = offers.filter(o => o.id !== offerToDelete);
+            
+            // إعادة عرض العروض
+            renderOffers();
+            
+            // إغلاق النافذة المنبثقة
+            const modal = bootstrap.Modal.getInstance(document.getElementById('deleteConfirmModal'));
+            modal.hide();
+            
+            // عرض رسالة نجاح
+            showAlert('تم حذف العرض بنجاح!', 'success');
+            
+            offerToDelete = null;
+        });
+        
+        // تطبيق التصفية
+        document.getElementById('applyFilters').addEventListener('click', function() {
+            // في تطبيق حقيقي، هنا سيتم تصفية البيانات
+            // ولكننا في هذا المثال سنكتفي بتحديث الإحصائيات
+            showAlert('تم تطبيق التصفية بنجاح!', 'success');
+        });
+        
+        // البحث عند الضغط على Enter
+        document.getElementById('searchQuery').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('applyFilters').click();
+            }
+        });
+        
+        // عرض رسالة تنبيه
+        function showAlert(message, type) {
+            // إنشاء عنصر التنبيه
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type === 'success' ? 'success' : type === 'info' ? 'info' : 'danger'} alert-dismissible fade show position-fixed`;
+            alertDiv.style.top = '20px';
+            alertDiv.style.left = '20px';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.minWidth = '300px';
+            alertDiv.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)';
+            alertDiv.innerHTML = `
+                <strong>${type === 'success' ? 'نجاح!' : type === 'info' ? 'معلومة!' : 'خطأ!'}</strong> ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            // إضافة التنبيه للصفحة
+            document.body.appendChild(alertDiv);
+            
+            // إزالة التنبيه تلقائيًا بعد 3 ثوانٍ
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        $(document).ready(function() {
+            // إنشاء الفقاعات المتحركة
+            createBubbles();
+            
+            // عرض العروض
+            renderOffers();
+            
+            // تعيين تاريخ اليوم وغدا كقيم افتراضية
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            
+            const todayStr = today.toISOString().split('T')[0];
+            const tomorrowStr = tomorrow.toISOString().split('T')[0];
+            
+            document.getElementById('offerStartDate').value = todayStr;
+            document.getElementById('offerEndDate').value = tomorrowStr;
+            
+            // تحديث المعاينة
+            updateOfferPreview();
+            
+            // إضافة أحداث التحديث للمعاينة
+            document.getElementById('offerDiscount').addEventListener('input', updateOfferPreview);
+            document.getElementById('offerName').addEventListener('input', updateOfferPreview);
+            document.getElementById('offerStartDate').addEventListener('change', updateOfferPreview);
+            document.getElementById('offerEndDate').addEventListener('change', updateOfferPreview);
+            
+            document.getElementById('editOfferDiscount').addEventListener('input', updateEditOfferPreview);
+            document.getElementById('editOfferName').addEventListener('input', updateEditOfferPreview);
+            document.getElementById('editOfferStartDate').addEventListener('change', updateEditOfferPreview);
+            document.getElementById('editOfferEndDate').addEventListener('change', updateEditOfferPreview);
+            
+            // إضافة حدث عند إغلاق نافذة إضافة العرض
+            $('#addOfferModal').on('hidden.bs.modal', function () {
+                document.getElementById('addOfferForm').reset();
+                
+                // تعيين تاريخ اليوم وغدا كقيم افتراضية
+                document.getElementById('offerStartDate').value = todayStr;
+                document.getElementById('offerEndDate').value = tomorrowStr;
+                
+                updateOfferPreview();
+            });
+            
+            // إضافة حدث عند إغلاق نافذة تعديل العرض
+            $('#editOfferModal').on('hidden.bs.modal', function () {
+                document.getElementById('editOfferForm').reset();
+                offerToDelete = null;
+            });
+            
+            // إضافة حدث عند إغلاق نافذة تأكيد الحذف
+            $('#deleteConfirmModal').on('hidden.bs.modal', function () {
+                offerToDelete = null;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم كاندي</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri&family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #ff6b8b;
+            --primary-dark: #e55a78;
+            --secondary-color: #ffd166;
+            --secondary-dark: #e6b952;
+            --accent-color: #a663cc;
+            --accent-dark: #8a4fb3;
+            --dark-color: #6a0572;
+            --dark-dark: #4a0366;
+            --light-color: #fff9ec;
+            --text-color: #333333;
+            --text-light: #666666;
+            --border-color: #eee;
+            --bg-light: #f8f9fa;
+            --bg-dark: #2c3e50;
+            --sidebar-width: 280px;
+            --sidebar-collapsed: 80px;
+            --header-height: 80px;
+            --radius: 15px;
+            --radius-lg: 20px;
+            --transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --shadow-strong: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'El Messiri', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        /* خلفية ثلاثية الأبعاد */
+        #dashboard-3d-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+        
+        /* شريط جانبي ثلاثي الأبعاد */
+        .sidebar-3d {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, var(--dark-color), #4a0366);
+            color: white;
+            transition: var(--transition);
+            z-index: 1000;
+            box-shadow: 5px 0 30px rgba(0, 0, 0, 0.15);
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            overflow-y: auto;
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .sidebar-3d.collapsed {
+            width: var(--sidebar-collapsed);
+            transform: translateX(20px);
+        }
+        
+        .sidebar-3d.collapsed:hover {
+            transform: translateX(0) rotateY(-10deg);
+        }
+        
+        .sidebar-header {
+            padding: 30px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: var(--transition);
+        }
+        
+        .sidebar-header:hover {
+            transform: translateZ(20px);
+        }
+        
+        .sidebar-logo {
+            font-family: 'Amiri', serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: var(--transition);
+            transform-style: preserve-3d;
+        }
+        
+        .sidebar-logo:hover {
+            transform: rotateY(15deg) scale(1.1);
+        }
+        
+        .sidebar-logo span {
+            color: var(--secondary-color);
+        }
+        
+        .sidebar-toggle {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            transform-style: preserve-3d;
+        }
+        
+        .sidebar-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-50%) rotate(180deg) translateZ(10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .sidebar-user {
+            padding: 30px 25px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+            transform-style: preserve-3d;
+        }
+        
+        .sidebar-user:hover {
+            transform: translateZ(15px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .user-avatar-3d {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-left: 15px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            transition: var(--transition);
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .user-avatar-3d:hover {
+            transform: rotateY(180deg) scale(1.1);
+            border-color: var(--primary-color);
+        }
+        
+        .user-avatar-3d img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .user-info h5 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: white;
+        }
+        
+        .user-role {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 3px 10px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+        
+        /* قائمة التنقل ثلاثية الأبعاد */
+        .sidebar-nav-3d {
+            padding: 25px 0;
+        }
+        
+        .sidebar-nav-3d ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .nav-item-3d {
+            margin-bottom: 5px;
+            transform-style: preserve-3d;
+            perspective: 500px;
+        }
+        
+        .nav-item-3d a {
+            display: flex;
+            align-items: center;
+            padding: 18px 25px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+        
+        .nav-item-3d a:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary-color), var(--accent-color));
+            transform: translateX(10px);
+            transition: var(--transition);
+        }
+        
+        .nav-item-3d a:hover:before,
+        .nav-item-3d a.active:before {
+            transform: translateX(0);
+        }
+        
+        .nav-item-3d a:hover,
+        .nav-item-3d a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding-right: 30px;
+            transform: translateX(-10px) translateZ(20px);
+        }
+        
+        .nav-item-3d i {
+            font-size: 1.3rem;
+            margin-left: 15px;
+            min-width: 25px;
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .nav-item-3d a:hover i,
+        .nav-item-3d a.active i {
+            transform: rotateY(180deg) scale(1.2);
+            color: var(--secondary-color);
+        }
+        
+        .nav-text {
+            white-space: nowrap;
+            overflow: hidden;
+            transition: opacity 0.3s ease;
+        }
+        
+        .sidebar-3d.collapsed .nav-text {
+            opacity: 0;
+            width: 0;
+        }
+        
+        .nav-badge {
+            margin-right: auto;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            color: white;
+            font-size: 0.8rem;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+        }
+        
+        .nav-item-3d a:hover .nav-badge {
+            transform: scale(1.2) rotate(10deg);
+        }
+        
+        /* المحتوى الرئيسي */
+        .main-content-3d {
+            margin-right: var(--sidebar-width);
+            transition: var(--transition);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 20px;
+        }
+        
+        .sidebar-3d.collapsed ~ .main-content-3d {
+            margin-right: var(--sidebar-collapsed);
+        }
+        
+        /* شريط العلوي */
+        .topbar-3d {
+            background: white;
+            padding: 20px 30px;
+            margin: 0 30px 30px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transform-style: preserve-3d;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .topbar-3d:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .topbar-3d:hover {
+            transform: translateY(-5px) translateZ(10px);
+            box-shadow: var(--shadow-strong);
+        }
+        
+        .page-title h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            margin-bottom: 5px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .page-title h1:after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 50px;
+            height: 4px;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            border-radius: 2px;
+        }
+        
+        .page-title p {
+            color: var(--text-light);
+            margin-bottom: 0;
+        }
+        
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .topbar-search {
+            position: relative;
+        }
+        
+        .search-box-3d {
+            background: var(--bg-light);
+            border: none;
+            padding: 12px 20px 12px 50px;
+            border-radius: var(--radius);
+            width: 300px;
+            transition: var(--transition);
+            transform-style: preserve-3d;
+        }
+        
+        .search-box-3d:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 107, 139, 0.2);
+            transform: translateZ(10px);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+        
+        .topbar-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .topbar-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: var(--transition);
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        
+        .topbar-btn:hover {
+            transform: translateY(-5px) rotateY(15deg) translateZ(10px);
+            box-shadow: 0 15px 30px rgba(255, 107, 139, 0.3);
+        }
+        
+        .badge-notification {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            background: var(--secondary-color);
+            color: var(--dark-color);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* بطاقات الإحصائيات ثلاثية الأبعاد */
+        .stats-section {
+            padding: 0 30px 30px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card-3d {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+        
+        .stat-card-3d:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .stat-card-3d:hover {
+            transform: translateY(-15px) rotateX(5deg) rotateY(5deg);
+            box-shadow: var(--shadow-strong);
+        }
+        
+        .stat-icon-3d {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+            color: white;
+            transition: var(--transition);
+            transform-style: preserve-3d;
+        }
+        
+        .stat-card-3d:hover .stat-icon-3d {
+            transform: rotateY(360deg) scale(1.1);
+        }
+        
+        .stat-sales .stat-icon-3d {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+        }
+        
+        .stat-orders .stat-icon-3d {
+            background: linear-gradient(45deg, #2196F3, #03A9F4);
+        }
+        
+        .stat-products .stat-icon-3d {
+            background: linear-gradient(45deg, #FF9800, #FFC107);
+        }
+        
+        .stat-customers .stat-icon-3d {
+            background: linear-gradient(45deg, #9C27B0, #E91E63);
+        }
+        
+        .stat-content h3 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+        }
+        
+        .stat-content p {
+            color: var(--text-light);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .stat-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .stat-trend.positive {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4CAF50;
+        }
+        
+        .stat-trend.negative {
+            background: rgba(244, 67, 54, 0.1);
+            color: #F44336;
+        }
+        
+        /* قسم المخططات */
+        .charts-section {
+            padding: 0 30px 30px;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .chart-card-3d {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+        
+        .chart-card-3d:hover {
+            transform: translateY(-10px) rotateX(3deg) rotateY(3deg);
+            box-shadow: var(--shadow-strong);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .chart-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0;
+        }
+        
+        .chart-select {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 8px 15px;
+            background: white;
+            color: var(--text-color);
+        }
+        
+        .chart-body {
+            height: 300px;
+            position: relative;
+        }
+        
+        /* قسم الجداول */
+        .tables-section {
+            padding: 0 30px 30px;
+        }
+        
+        .table-card-3d {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+            transition: var(--transition);
+            transform-style: preserve-3d;
+        }
+        
+        .table-card-3d:hover {
+            transform: translateY(-10px) translateZ(10px);
+            box-shadow: var(--shadow-strong);
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .table-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0;
+        }
+        
+        .btn-view-all {
+            background: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 8px 20px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .btn-view-all:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        .table-responsive {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            padding: 20px;
+            font-weight: 700;
+        }
+        
+        .table tbody td {
+            padding: 18px 20px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .table tbody tr {
+            transition: var(--transition);
+        }
+        
+        .table tbody tr:hover {
+            background-color: rgba(255, 107, 139, 0.05);
+            transform: translateX(-5px) translateZ(5px);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-completed {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4CAF50;
+        }
+        
+        .status-pending {
+            background: rgba(255, 152, 0, 0.1);
+            color: #FF9800;
+        }
+        
+        .status-processing {
+            background: rgba(33, 150, 243, 0.1);
+            color: #2196F3;
+        }
+        
+        .status-cancelled {
+            background: rgba(244, 67, 54, 0.1);
+            color: #F44336;
+        }
+        
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-light);
+            color: var(--text-color);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .action-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: scale(1.1) rotate(15deg);
+        }
+        
+        /* تصميم متجاوب */
+        @media (max-width: 1200px) {
+            .sidebar-3d {
+                transform: translateX(100%);
+                width: 300px;
+            }
+            
+            .sidebar-3d.active {
+                transform: translateX(0);
+            }
+            
+            .main-content-3d {
+                margin-right: 0 !important;
+            }
+            
+            .sidebar-toggle {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: flex !important;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .topbar-3d {
+                margin: 0 15px 20px;
+                flex-direction: column;
+                gap: 20px;
+                align-items: flex-start;
+            }
+            
+            .topbar-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .search-box-3d {
+                width: 250px;
+            }
+            
+            .stats-section, .charts-section, .tables-section {
+                padding: 0 15px 20px;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .chart-card-3d {
+                padding: 20px;
+            }
+            
+            .chart-body {
+                height: 250px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .topbar-actions {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .search-box-3d {
+                width: 100%;
+            }
+            
+            .topbar-buttons {
+                align-self: flex-end;
+            }
+            
+            .page-title h1 {
+                font-size: 1.8rem;
+            }
+        }
+        
+        /* زر القائمة للجوال */
+        .mobile-menu-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 999;
+            box-shadow: 0 10px 30px rgba(255, 107, 139, 0.4);
+            transition: var(--transition);
+        }
+        
+        .mobile-menu-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+        
+        /* تخصيص شريط التمرير */
+        .sidebar-3d::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .sidebar-3d::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .sidebar-3d::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            border-radius: 5px;
+        }
+        
+        /* أنيميشن الدخول */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* تأثيرات إضافية */
+        .floating-candy-dashboard {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0.5;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+            z-index: -1;
+            animation: floatCandyDashboard 15s infinite ease-in-out;
+            pointer-events: none;
+        }
+        
+        @keyframes floatCandyDashboard {
+            0%, 100% { 
+                transform: translate(0, 0) rotate(0deg) scale(1); 
+            }
+            25% { 
+                transform: translate(40px, -50px) rotate(90deg) scale(1.2); 
+            }
+            50% { 
+                transform: translate(-30px, -80px) rotate(180deg) scale(0.8); 
+            }
+            75% { 
+                transform: translate(50px, -40px) rotate(270deg) scale(1.1); 
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- خلفية ثلاثية الأبعاد -->
+    <div id="dashboard-3d-bg"></div>
+    
+    <!-- حلويات عائمة -->
+    <div class="floating-candy-dashboard" style="top: 10%; left: 10%; animation-delay: 0s;">🍬</div>
+    <div class="floating-candy-dashboard" style="top: 70%; left: 85%; animation-delay: 2s;">🍫</div>
+    <div class="floating-candy-dashboard" style="top: 85%; left: 15%; animation-delay: 4s;">🍭</div>
+    <div class="floating-candy-dashboard" style="top: 40%; left: 90%; animation-delay: 6s;">🍩</div>
+    
+    <!-- شريط جانبي ثلاثي الأبعاد -->
+    <div class="sidebar-3d" id="sidebar3D">
+        <div class="sidebar-header">
+            <a href="../index.html" class="sidebar-logo">
+                <i class="fas fa-candy-cane"></i>
+                <span class="nav-text">كن<span>دي</span></span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        </div>
+        
+        <div class="sidebar-user">
+            <div class="user-avatar-3d">
+                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="مدير النظام">
+            </div>
+            <div class="user-info">
+                <h5>أحمد محمد</h5>
+                <span class="user-role">مدير النظام</span>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav-3d">
+            <ul>
+                <li class="nav-item-3d">
+                    <a href="dashboard.html" class="active">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span class="nav-text">لوحة التحكم</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item-3d">
+                    <a href="orders.html">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span class="nav-text">الطلبات</span>
+                        <span class="nav-badge">15</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item-3d">
+                    <a href="products.html">
+                        <i class="fas fa-cookie-bite"></i>
+                        <span class="nav-text">المنتجات</span>
+                        <span class="nav-badge">48</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item-3d">
+                    <a href="categories.html">
+                        <i class="fas fa-tags"></i>
+                        <span class="nav-text">الفئات</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item-3d">
+                    <a href="customers.html">
+                        <i class="fas fa-users"></i>
+                        <span class="nav-text">العملاء</span>
+                        <span class="nav-badge">342</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item-3d">
+                    <a href="inventory.html">
+                        <i class="fas fa-boxes"></i>
+                        <span class="nav-text">المخزون</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item-3d">
+                    <a href="reports.html">
+                        <i class="fas fa-chart-bar"></i>
+                        <span class="nav-text">التقارير</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item-3d">
+                    <a href="offers.html">
+                        <i class="fas fa-percent"></i>
+                        <span class="nav-text">العروض</span>
+                        <span class="nav-badge">5</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item-3d">
+                    <a href="reservations.html">
+                        <i class="fas fa-calendar-check"></i>
+                        <span class="nav-text">الحجوزات</span>
+                        <span class="nav-badge">7</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item-3d">
+                    <a href="settings.html">
+                        <i class="fas fa-cog"></i>
+                        <span class="nav-text">الإعدادات</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item-3d">
+                    <a href="../index.html">
+                        <i class="fas fa-home"></i>
+                        <span class="nav-text">العودة للمتجر</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item-3d">
+                    <a href="../pages/login.html">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="nav-text">تسجيل الخروج</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content-3d" id="mainContent3D">
+        <!-- شريط علوي -->
+        <header class="topbar-3d fade-in-up">
+            <div class="page-title">
+                <h1>لوحة التحكم</h1>
+                <p>مرحبًا بعودتك، أحمد! إليك ملخص أداء متجرك</p>
+            </div>
+            
+            <div class="topbar-actions">
+                <div class="topbar-search">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-box-3d" placeholder="ابحث هنا...">
+                </div>
+                
+                <div class="topbar-buttons">
+                    <button class="topbar-btn notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge-notification">3</span>
+                    </button>
+                    
+                    <button class="topbar-btn message-btn">
+                        <i class="fas fa-envelope"></i>
+                        <span class="badge-notification">5</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- إحصائيات سريعة -->
+        <section class="stats-section fade-in-up" style="animation-delay: 0.2s;">
+            <div class="stats-grid">
+                <div class="stat-card-3d stat-sales">
+                    <div class="stat-icon-3d">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>24,500 ر.س</h3>
+                        <p>إجمالي المبيعات</p>
+                        <div class="stat-trend positive">
+                            <i class="fas fa-arrow-up"></i> 12% عن الشهر الماضي
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card-3d stat-orders">
+                    <div class="stat-icon-3d">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>156</h3>
+                        <p>عدد الطلبات</p>
+                        <div class="stat-trend positive">
+                            <i class="fas fa-arrow-up"></i> 8% عن الشهر الماضي
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card-3d stat-products">
+                    <div class="stat-icon-3d">
+                        <i class="fas fa-cookie-bite"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>48</h3>
+                        <p>منتج نشط</p>
+                        <div class="stat-trend negative">
+                            <i class="fas fa-arrow-down"></i> 2 منتج نفذ
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card-3d stat-customers">
+                    <div class="stat-icon-3d">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>342</h3>
+                        <p>عميل نشط</p>
+                        <div class="stat-trend positive">
+                            <i class="fas fa-arrow-up"></i> 15 عميل جديد
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- المخططات -->
+        <section class="charts-section fade-in-up" style="animation-delay: 0.4s;">
+            <div class="charts-grid">
+                <div class="chart-card-3d">
+                    <div class="chart-header">
+                        <h3>مخطط المبيعات الشهرية</h3>
+                        <select class="chart-select">
+                            <option>آخر 7 أيام</option>
+                            <option selected>آخر 30 يوم</option>
+                            <option>آخر 3 شهور</option>
+                            <option>هذه السنة</option>
+                        </select>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card-3d">
+                    <div class="chart-header">
+                        <h3>نسبة المبيعات حسب الفئة</h3>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- الطلبات الأخيرة -->
+        <section class="tables-section fade-in-up" style="animation-delay: 0.6s;">
+            <div class="table-card-3d">
+                <div class="table-header">
+                    <h3>الطلبات الأخيرة</h3>
+                    <a href="orders.html" class="btn-view-all">عرض الكل</a>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>رقم الطلب</th>
+                                <th>العميل</th>
+                                <th>التاريخ</th>
+                                <th>المبلغ</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#ORD-7854</td>
+                                <td>سارة أحمد</td>
+                                <td>15 مارس 2023</td>
+                                <td>245 ر.س</td>
+                                <td>
+                                    <span class="status-badge status-completed">مكتمل</span>
+                                </td>
+                                <td>
+                                    <button class="action-btn" title="عرض التفاصيل">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn" title="طباعة الفاتورة">
+                                        <i class="fas fa-print"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#ORD-7853</td>
+                                <td>محمد الخالد</td>
+                                <td>14 مارس 2023</td>
+                                <td>189 ر.س</td>
+                                <td>
+                                    <span class="status-badge status-pending">قيد التجهيز</span>
+                                </td>
+                                <td>
+                                    <button class="action-btn" title="عرض التفاصيل">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn" title="تحديث الحالة">
+                                        <i class="fas fa-sync"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#ORD-7852</td>
+                                <td>فاطمة العتيبي</td>
+                                <td>13 مارس 2023</td>
+                                <td>320 ر.س</td>
+                                <td>
+                                    <span class="status-badge status-processing">قيد التوصيل</span>
+                                </td>
+                                <td>
+                                    <button class="action-btn" title="عرض التفاصيل">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn" title="تتبع الطلب">
+                                        <i class="fas fa-shipping-fast"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#ORD-7851</td>
+                                <td>خالد السلمي</td>
+                                <td>12 مارس 2023</td>
+                                <td>156 ر.س</td>
+                                <td>
+                                    <span class="status-badge status-completed">مكتمل</span>
+                                </td>
+                                <td>
+                                    <button class="action-btn" title="عرض التفاصيل">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn" title="طباعة الفاتورة">
+                                        <i class="fas fa-print"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#ORD-7850</td>
+                                <td>نورة القحطاني</td>
+                                <td>11 مارس 2023</td>
+                                <td>278 ر.س</td>
+                                <td>
+                                    <span class="status-badge status-cancelled">ملغي</span>
+                                </td>
+                                <td>
+                                    <button class="action-btn" title="عرض التفاصيل">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn" title="إعادة الطلب">
+                                        <i class="fas fa-redo"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- المنتجات المنخفضة في المخزون -->
+            <div class="table-card-3d">
+                <div class="table-header">
+                    <h3>المنتجات المنخفضة في المخزون</h3>
+                    <a href="inventory.html" class="btn-view-all">إدارة المخزون</a>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>المنتج</th>
+                                <th>الفئة</th>
+                                <th>السعر</th>
+                                <th>المخزون</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #ff6b8b, #a663cc); border-radius: 10px;"></div>
+                                        </div>
+                                        <div>
+                                            <strong>شوكولاتة بلجيكية</strong>
+                                            <div class="text-muted small">كود: CHOC-001</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>شوكولاتة</td>
+                                <td>45 ر.س</td>
+                                <td>8 قطع</td>
+                                <td>
+                                    <span class="status-badge status-pending">منخفض</span>
+                                </td>
+                                <td>
+                                    <button class="action-btn" title="تحديث المخزون">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                    <button class="action-btn" title="تعديل المنتج">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #ffd166, #ff9e6d); border-radius: 10px;"></div>
+                                        </div>
+                                        <div>
+                                            <strong>بقلاوة تركية</strong>
+                                            <div class="text-muted small">كود: BAK-012</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>حلويات شرقية</td>
+                                <td>35 ر.س</td>
+                                <td>5 قطع</td>
+                                <td>
+                                    <span class="status-badge status-cancelled">منخفض جدًا</span>
+                                </td>
+                                <td>
+                                    <button class="action-btn" title="تحديث المخزون">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                    <button class="action-btn" title="تعديل المنتج">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #a663cc, #6a0572); border-radius: 10px;"></div>
+                                        </div>
+                                        <div>
+                                            <strong>تارت فرنسي</strong>
+                                            <div class="text-muted small">كود: TART-005</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>حلويات غربية</td>
+                                <td>50 ر.س</td>
+                                <td>12 قطعة</td>
+                                <td>
+                                    <span class="status-badge status-completed">جيد</span>
+                                </td>
+                                <td>
+                                    <button class="action-btn" title="تعديل المنتج">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- زر القائمة للجوال -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Bootstrap JS و jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // إنشاء خلفية ثلاثية الأبعاد
+        function init3DBackground() {
+            const container = document.getElementById('dashboard-3d-bg');
+            if (!container) return;
+            
+            // إنشاء المشهد
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+            
+            // إضافة إضاءة
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xff6b8b, 0.6);
+            directionalLight.position.set(1, 1, 1);
+            scene.add(directionalLight);
+            
+            // إنشاء كرات ثلاثية الأبعاد
+            const candies = [];
+            const colors = [0xff6b8b, 0xffd166, 0xa663cc, 0x6a0572];
+            
+            for (let i = 0; i < 20; i++) {
+                const geometry = new THREE.SphereGeometry(Math.random() * 0.8 + 0.4, 32, 32);
+                const material = new THREE.MeshPhongMaterial({
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    shininess: 100,
+                    transparent: true,
+                    opacity: 0.2
+                });
+                
+                const candy = new THREE.Mesh(geometry, material);
+                
+                // وضع عشوائي
+                candy.position.x = (Math.random() - 0.5) * 30;
+                candy.position.y = (Math.random() - 0.5) * 30;
+                candy.position.z = (Math.random() - 0.5) * 20;
+                
+                // سرعة دوران عشوائية
+                candy.userData = {
+                    rotationSpeed: {
+                        x: Math.random() * 0.01,
+                        y: Math.random() * 0.01,
+                        z: Math.random() * 0.01
+                    },
+                    floatSpeed: Math.random() * 0.01 + 0.005,
+                    floatDirection: Math.random() > 0.5 ? 1 : -1
+                };
+                
+                scene.add(candy);
+                candies.push(candy);
+            }
+            
+            // ضبط وضعية الكاميرا
+            camera.position.z = 25;
+            
+            // التحكم في المشهد
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableZoom = false;
+            controls.enablePan = false;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.3;
+            
+            // دورة الرسوم المتحركة
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                // تحريك الحلويات
+                candies.forEach(candy => {
+                    // الدوران
+                    candy.rotation.x += candy.userData.rotationSpeed.x;
+                    candy.rotation.y += candy.userData.rotationSpeed.y;
+                    candy.rotation.z += candy.userData.rotationSpeed.z;
+                    
+                    // الطفو
+                    candy.position.y += Math.sin(Date.now() * candy.userData.floatSpeed) * 0.005 * candy.userData.floatDirection;
+                });
+                
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            
+            // تعديل الحجم عند تغيير حجم النافذة
+            window.addEventListener('resize', function() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+            
+            animate();
+        }
+        
+        // تهيئة المخططات
+        function initCharts() {
+            // مخطط المبيعات
+            const salesCtx = document.getElementById('salesChart');
+            if (salesCtx) {
+                const salesChart = new Chart(salesCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو'],
+                        datasets: [{
+                            label: 'المبيعات',
+                            data: [12000, 19000, 15000, 25000, 22000, 30000, 28000],
+                            borderColor: '#ff6b8b',
+                            backgroundColor: 'rgba(255, 107, 139, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#ff6b8b',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 5,
+                            pointHoverRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                                labels: {
+                                    font: {
+                                        family: 'Cairo',
+                                        size: 12
+                                    },
+                                    color: '#333'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + ' ر.س';
+                                    },
+                                    font: {
+                                        family: 'Cairo'
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        family: 'Cairo'
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // مخطط الفئات
+            const categoryCtx = document.getElementById('categoryChart');
+            if (categoryCtx) {
+                const categoryChart = new Chart(categoryCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['شوكولاتة', 'حلويات شرقية', 'حلويات غربية', 'كيك ومعجنات', 'حلويات صحية'],
+                        datasets: [{
+                            data: [35, 25, 20, 15, 5],
+                            backgroundColor: [
+                                '#ff6b8b',
+                                '#ffd166',
+                                '#a663cc',
+                                '#6a0572',
+                                '#4CAF50'
+                            ],
+                            borderWidth: 3,
+                            borderColor: '#fff',
+                            hoverOffset: 20
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: {
+                                        family: 'Cairo',
+                                        size: 12
+                                    },
+                                    padding: 20,
+                                    color: '#333'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        // تهيئة الشريط الجانبي
+        function initSidebar() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar3D');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            
+            // تبديل الشريط الجانبي
+            if (sidebarToggle && sidebar) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('collapsed');
+                    
+                    // تغيير الأيقونة
+                    const icon = this.querySelector('i');
+                    if (sidebar.classList.contains('collapsed')) {
+                        icon.classList.remove('fa-chevron-left');
+                        icon.classList.add('fa-chevron-right');
+                    } else {
+                        icon.classList.remove('fa-chevron-right');
+                        icon.classList.add('fa-chevron-left');
+                    }
+                });
+            }
+            
+            // زر القائمة للجوال
+            if (mobileMenuBtn && sidebar) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                    
+                    // تغيير الأيقونة
+                    const icon = this.querySelector('i');
+                    if (sidebar.classList.contains('active')) {
+                        icon.classList.remove('fa-bars');
+                        icon.classList.add('fa-times');
+                    } else {
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    }
+                });
+            }
+            
+            // إغلاق القائمة عند النقر على رابط في الجوال
+            const navLinks = document.querySelectorAll('.nav-item-3d a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    if (window.innerWidth <= 1200) {
+                        sidebar.classList.remove('active');
+                        mobileMenuBtn.querySelector('i').classList.remove('fa-times');
+                        mobileMenuBtn.querySelector('i').classList.add('fa-bars');
+                    }
+                });
+            });
+            
+            // إغلاق القائمة عند النقر خارجها
+            document.addEventListener('click', function(e) {
+                if (window.innerWidth <= 1200) {
+                    if (!sidebar.contains(e.target) && !mobileMenuBtn.contains(e.target) && sidebar.classList.contains('active')) {
+                        sidebar.classList.remove('active');
+                        mobileMenuBtn.querySelector('i').classList.remove('fa-times');
+                        mobileMenuBtn.querySelector('i').classList.add('fa-bars');
+                    }
+                }
+            });
+        }
+        
+        // تهيئة تأثيرات ثلاثية الأبعاد للبطاقات
+        function init3DCardEffects() {
+            const cards = document.querySelectorAll('.stat-card-3d, .chart-card-3d, .table-card-3d');
+            
+            cards.forEach(card => {
+                card.addEventListener('mousemove', function(e) {
+                    const rect = this.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateY = (x - centerX) / 30;
+                    const rotateX = (centerY - y) / 30;
+                    
+                    this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-15px) translateZ(20px)`;
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0) translateZ(0)';
+                });
+            });
+            
+            // تأثيرات للشريط الجانبي
+            const sidebar = document.getElementById('sidebar3D');
+            if (sidebar) {
+                sidebar.addEventListener('mousemove', function(e) {
+                    if (!this.classList.contains('collapsed')) return;
+                    
+                    const rect = this.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    
+                    if (x < 50) {
+                        this.style.transform = 'translateX(0) rotateY(-10deg)';
+                    } else {
+                        this.style.transform = 'translateX(20px)';
+                    }
+                });
+                
+                sidebar.addEventListener('mouseleave', function() {
+                    if (this.classList.contains('collapsed')) {
+                        this.style.transform = 'translateX(20px)';
+                    }
+                });
+            }
+        }
+        
+        // تهيئة أزرار الإجراءات
+        function initActionButtons() {
+            const actionButtons = document.querySelectorAll('.action-btn');
+            const topbarButtons = document.querySelectorAll('.topbar-btn');
+            
+            // أزرار الإجراءات في الجداول
+            actionButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    // تأثير الاهتزاز
+                    this.classList.add('vibrate');
+                    setTimeout(() => {
+                        this.classList.remove('vibrate');
+                    }, 300);
+                    
+                    // الحصول على نوع الإجراء
+                    const title = this.getAttribute('title');
+                    showNotification(`جاري تنفيذ: ${title}`);
+                });
+            });
+            
+            // أزرار الشريط العلوي
+            topbarButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // تأثير ثلاثي الأبعاد
+                    this.style.transform = 'translateY(-5px) rotateY(15deg) translateZ(10px) scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(-5px) rotateY(15deg) translateZ(10px)';
+                    }, 150);
+                    
+                    // عرض الإشعارات أو الرسائل
+                    if (this.classList.contains('notification-btn')) {
+                        showNotifications();
+                    } else if (this.classList.contains('message-btn')) {
+                        showMessages();
+                    }
+                });
+            });
+        }
+        
+        // عرض الإشعارات
+        function showNotifications() {
+            const notifications = [
+                { id: 1, text: 'طلب جديد #ORD-7855', time: 'منذ 5 دقائق' },
+                { id: 2, text: 'تم توصيل الطلب #ORD-7852', time: 'منذ ساعة' },
+                { id: 3, text: 'مراجعة جديدة على المنتج', time: 'منذ 3 ساعات' }
+            ];
+            
+            showDropdown('notifications', 'الإشعارات', notifications);
+        }
+        
+        // عرض الرسائل
+        function showMessages() {
+            const messages = [
+                { id: 1, sender: 'سارة أحمد', text: 'هل يتوفر شوكولاتة بلجيكية؟', time: 'منذ 10 دقائق' },
+                { id: 2, sender: 'محمد الخالد', text: 'شكراً على الخدمة الممتازة', time: 'منذ يوم' },
+                { id: 3, sender: 'فاطمة العتيبي', text: 'متى سيكون التوصيل؟', time: 'منذ يومين' }
+            ];
+            
+            showDropdown('messages', 'الرسائل', messages);
+        }
+        
+        // عرض قائمة منسدلة
+        function showDropdown(type, title, items) {
+            // إزالة أي قوائم منسدلة سابقة
+            const existingDropdown = document.getElementById(`${type}-dropdown`);
+            if (existingDropdown) {
+                existingDropdown.remove();
+            }
+            
+            // إنشاء المحتوى
+            let content = '';
+            if (type === 'notifications') {
+                items.forEach(item => {
+                    content += `
+                        <div class="dropdown-item">
+                            <div class="dropdown-item-content">
+                                <p>${item.text}</p>
+                                <small>${item.time}</small>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                items.forEach(item => {
+                    content += `
+                        <div class="dropdown-item">
+                            <div class="dropdown-item-header">
+                                <strong>${item.sender}</strong>
+                                <small>${item.time}</small>
+                            </div>
+                            <p>${item.text}</p>
+                        </div>
+                    `;
+                });
+            }
+            
+            // إنشاء القائمة المنسدلة
+            const dropdown = document.createElement('div');
+            dropdown.id = `${type}-dropdown`;
+            dropdown.className = 'custom-dropdown';
+            dropdown.innerHTML = `
+                <div class="dropdown-header">
+                    <h5>${title}</h5>
+                    <button class="dropdown-close">&times;</button>
+                </div>
+                <div class="dropdown-content">
+                    ${content}
+                </div>
+                <div class="dropdown-footer">
+                    <a href="#" class="view-all">عرض الكل</a>
+                </div>
+            `;
+            
+            // إضافة الأنماط
+            const style = document.createElement('style');
+            style.textContent = `
+                .custom-dropdown {
+                    position: fixed;
+                    top: 120px;
+                    left: 30px;
+                    width: 350px;
+                    background: white;
+                    border-radius: 15px;
+                    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+                    z-index: 9999;
+                    overflow: hidden;
+                    transform: translateX(-150%);
+                    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                    border: 1px solid rgba(0,0,0,0.1);
+                }
+                
+                .custom-dropdown.show {
+                    transform: translateX(0);
+                }
+                
+                .dropdown-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 20px;
+                    background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+                    color: white;
+                }
+                
+                .dropdown-header h5 {
+                    margin: 0;
+                    font-size: 1.2rem;
+                }
+                
+                .dropdown-close {
+                    background: rgba(255,255,255,0.2);
+                    border: none;
+                    color: white;
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 50%;
+                    font-size: 1.2rem;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+                
+                .dropdown-content {
+                    max-height: 300px;
+                    overflow-y: auto;
+                    padding: 0;
+                }
+                
+                .dropdown-item {
+                    padding: 15px 20px;
+                    border-bottom: 1px solid rgba(0,0,0,0.05);
+                    transition: background 0.3s;
+                }
+                
+                .dropdown-item:hover {
+                    background: rgba(255,107,139,0.05);
+                }
+                
+                .dropdown-item-content p, .dropdown-item p {
+                    margin: 0 0 5px 0;
+                    color: #333;
+                }
+                
+                .dropdown-item-content small, .dropdown-item-header small {
+                    color: #666;
+                    font-size: 0.8rem;
+                }
+                
+                .dropdown-item-header {
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 5px;
+                }
+                
+                .dropdown-footer {
+                    padding: 15px 20px;
+                    text-align: center;
+                    border-top: 1px solid rgba(0,0,0,0.1);
+                }
+                
+                .view-all {
+                    color: var(--primary-color);
+                    text-decoration: none;
+                    font-weight: 600;
+                    font-size: 0.9rem;
+                }
+                
+                @media (max-width: 768px) {
+                    .custom-dropdown {
+                        width: 300px;
+                        left: 15px;
+                    }
+                }
+            `;
+            
+            document.head.appendChild(style);
+            document.body.appendChild(dropdown);
+            
+            // عرض القائمة
+            setTimeout(() => {
+                dropdown.classList.add('show');
+            }, 10);
+            
+            // إضافة حدث الإغلاق
+            dropdown.querySelector('.dropdown-close').addEventListener('click', function() {
+                dropdown.classList.remove('show');
+                setTimeout(() => {
+                    dropdown.remove();
+                    style.remove();
+                }, 500);
+            });
+            
+            // إغلاق القائمة عند النقر خارجها
+            setTimeout(() => {
+                document.addEventListener('click', function closeDropdown(e) {
+                    if (!dropdown.contains(e.target) && !e.target.closest('.topbar-btn')) {
+                        dropdown.classList.remove('show');
+                        setTimeout(() => {
+                            dropdown.remove();
+                            style.remove();
+                            document.removeEventListener('click', closeDropdown);
+                        }, 500);
+                    }
+                });
+            }, 10);
+        }
+        
+        // عرض إشعار
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'floating-notification';
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="fas fa-check-circle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                .floating-notification {
+                    position: fixed;
+                    top: 150px;
+                    left: 30px;
+                    background: linear-gradient(45deg, #4CAF50, #8BC34A);
+                    color: white;
+                    padding: 15px 25px;
+                    border-radius: 10px;
+                    box-shadow: 0 15px 35px rgba(76,175,80,0.3);
+                    z-index: 9999;
+                    transform: translateX(-150%);
+                    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                }
+                
+                .floating-notification.show {
+                    transform: translateX(0);
+                }
+                
+                .notification-content {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                }
+                
+                .notification-content i {
+                    font-size: 1.2rem;
+                }
+            `;
+            
+            document.head.appendChild(style);
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    notification.remove();
+                    style.remove();
+                }, 500);
+            }, 3000);
+        }
+        
+        // تأثيرات التمرير
+        function initScrollEffects() {
+            const fadeElements = document.querySelectorAll('.fade-in-up');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+            
+            fadeElements.forEach(element => {
+                observer.observe(element);
+            });
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            init3DBackground();
+            initCharts();
+            initSidebar();
+            init3DCardEffects();
+            initActionButtons();
+            initScrollEffects();
+            
+            // إظهار زر القائمة للجوال
+            if (window.innerWidth <= 1200) {
+                document.getElementById('mobileMenuBtn').style.display = 'flex';
+            }
+            
+            // تحديث عرض زر القائمة عند تغيير حجم النافذة
+            window.addEventListener('resize', function() {
+                const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+                if (window.innerWidth <= 1200) {
+                    mobileMenuBtn.style.display = 'flex';
+                } else {
+                    mobileMenuBtn.style.display = 'none';
+                }
+            });
+            
+            // تأثير اهتزاز
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes vibrate {
+                    0% { transform: translate(0); }
+                    20% { transform: translate(-2px, 2px); }
+                    40% { transform: translate(-2px, -2px); }
+                    60% { transform: translate(2px, 2px); }
+                    80% { transform: translate(2px, -2px); }
+                    100% { transform: translate(0); }
+                }
+                .vibrate {
+                    animation: vibrate 0.3s linear;
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>
