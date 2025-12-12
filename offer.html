@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كاندي - العروض الخاصة</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri&family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b8b;
+            --secondary-color: #ffd166;
+            --accent-color: #a663cc;
+            --dark-color: #6a0572;
+            --light-color: #fff9ec;
+            --text-color: #333333;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'El Messiri', sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 80px; /* مساحة لشريط التبويب السفلي */
+        }
+        
+        /* شريط التبويب السفلي (تاب بار) */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #eee;
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #777;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            flex: 1;
+            padding: 8px 5px;
+        }
+        
+        .tab-item.active {
+            color: var(--primary-color);
+        }
+        
+        .tab-item i {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+        
+        .tab-item:hover {
+            color: var(--primary-color);
+            transform: translateY(-3px);
+        }
+        
+        /* فقاعات متحركة في الخلفية */
+        .bubbles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 107, 139, 0.1);
+            animation: float 15s infinite ease-in-out;
+            box-shadow: 0 0 20px rgba(255, 107, 139, 0.1);
+        }
+        
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0) rotate(0deg) scale(1); 
+            }
+            33% { 
+                transform: translateY(-30px) rotate(120deg) scale(1.1); 
+            }
+            66% { 
+                transform: translateY(20px) rotate(240deg) scale(0.9); 
+            }
+        }
+        
+        /* تأثيرات خاصة */
+        .sparkle {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background-color: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px white;
+            animation: sparkle 2s infinite alternate;
+            z-index: 1;
+        }
+        
+        @keyframes sparkle {
+            0% { opacity: 0.2; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+        
+        /* أنيميشن الدخول للعناصر */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* قسم رأس الصفحة */
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 50px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .page-header:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+        
+        .page-title {
+            font-family: 'Amiri', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .page-subtitle {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* أقسام الصفحة العامة */
+        .section-title {
+            color: var(--dark-color);
+            font-weight: 900;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--secondary-color);
+            text-align: center;
+            position: relative;
+            font-size: 2.2rem;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+        
+        .section-padding {
+            padding: 60px 0;
+        }
+        
+        /* بطاقات العروض */
+        .offer-card {
+            background-color: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-bottom: 30px;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        
+        .offer-card:hover {
+            transform: translateY(-15px) rotateX(5deg);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        }
+        
+        .offer-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            animation: pulse 2s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 5px 15px rgba(255, 107, 139, 0.3); }
+            100% { transform: scale(1.05); box-shadow: 0 8px 25px rgba(255, 107, 139, 0.5); }
+        }
+        
+        .offer-img {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .offer-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .offer-card:hover .offer-img img {
+            transform: scale(1.15);
+        }
+        
+        .offer-content {
+            padding: 25px;
+        }
+        
+        .offer-title {
+            color: var(--dark-color);
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .offer-description {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .offer-price {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .current-price {
+            color: var(--primary-color);
+            font-weight: 900;
+            font-size: 1.8rem;
+            margin-left: 10px;
+        }
+        
+        .old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 1.2rem;
+        }
+        
+        .discount {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-right: 10px;
+        }
+        
+        .offer-timer {
+            background-color: rgba(255, 107, 139, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .timer-title {
+            color: var(--dark-color);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .timer-numbers {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .timer-unit {
+            text-align: center;
+        }
+        
+        .timer-value {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .timer-label {
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* قسم العروض الموسمية */
+        .seasonal-offers {
+            background: linear-gradient(135deg, rgba(255, 107, 139, 0.05), rgba(166, 99, 204, 0.05));
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .seasonal-card {
+            background-color: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        
+        .seasonal-card:hover {
+            transform: translateY(-15px) rotateX(5deg);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        }
+        
+        .seasonal-img {
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .seasonal-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .seasonal-card:hover .seasonal-img img {
+            transform: scale(1.15);
+        }
+        
+        .seasonal-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, var(--secondary-color), #ff9e6d);
+            color: var(--text-color);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .seasonal-content {
+            padding: 25px;
+        }
+        
+        /* قسم العرض الخاص */
+        .featured-offer {
+            background: linear-gradient(135deg, var(--dark-color), #4a0366);
+            color: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+        
+        .featured-offer:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+        
+        .featured-badge {
+            background: linear-gradient(45deg, var(--secondary-color), #ff9e6d);
+            color: var(--text-color);
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1rem;
+            display: inline-block;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .featured-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .featured-description {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+        }
+        
+        /* الفوتر (التذييل) */
+        .footer {
+            background: linear-gradient(135deg, var(--dark-color), #4a0366);
+            color: white;
+            padding: 60px 0 30px;
+            margin-top: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .footer:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+        }
+        
+        .footer-logo {
+            font-family: 'Amiri', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            animation: logoGlow 3s infinite alternate;
+        }
+        
+        @keyframes logoGlow {
+            0% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.3); }
+            100% { text-shadow: 0 0 20px rgba(255, 209, 102, 0.6); }
+        }
+        
+        .footer-logo span {
+            color: var(--secondary-color);
+        }
+        
+        .footer-links h5 {
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        .footer-links ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .footer-links li {
+            margin-bottom: 10px;
+            transition: transform 0.3s ease;
+        }
+        
+        .footer-links li:hover {
+            transform: translateX(-5px);
+        }
+        
+        .footer-links a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: var(--secondary-color);
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .social-icon:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-5px) rotateY(360deg);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        /* تصميم للهواتف */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2.5rem;
+            }
+            
+            .page-header {
+                padding: 30px 0;
+            }
+            
+            .section-padding {
+                padding: 40px 0;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .featured-offer {
+                padding: 25px;
+            }
+            
+            .featured-title {
+                font-size: 2rem;
+            }
+            
+            .tab-item span {
+                font-size: 0.7rem;
+            }
+            
+            .tab-item i {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .featured-title {
+                font-size: 1.5rem;
+            }
+            
+            .timer-numbers {
+                gap: 5px;
+            }
+            
+            .timer-value {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+        }
+        
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--dark-color);
+        }
+        
+        /* تأثيرات إضافية */
+        .floating-candy {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.7;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+            z-index: 1;
+            animation: floatCandy 10s infinite ease-in-out;
+            pointer-events: none;
+        }
+        
+        @keyframes floatCandy {
+            0%, 100% { 
+                transform: translate(0, 0) rotate(0deg) scale(1); 
+            }
+            25% { 
+                transform: translate(20px, -30px) rotate(90deg) scale(1.1); 
+            }
+            50% { 
+                transform: translate(-15px, -50px) rotate(180deg) scale(0.9); 
+            }
+            75% { 
+                transform: translate(25px, -20px) rotate(270deg) scale(1.05); 
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- فقاعات متحركة في الخلفية -->
+    <div class="bubbles" id="bubbles"></div>
+    
+    <!-- نقاط بريق متحركة -->
+    <div class="sparkles" id="sparkles"></div>
+    
+    <!-- حلويات عائمة -->
+    <div class="floating-candy" style="top: 10%; left: 5%; animation-delay: 0s;">🎁</div>
+    <div class="floating-candy" style="top: 60%; left: 90%; animation-delay: 1s;">🏷️</div>
+    <div class="floating-candy" style="top: 80%; left: 10%; animation-delay: 2s;">🔥</div>
+    <div class="floating-candy" style="top: 30%; left: 85%; animation-delay: 3s;">✨</div>
+    
+    <!-- رأس الصفحة -->
+    <header class="page-header fade-in">
+        <div class="container">
+            <h1 class="page-title">العروض الخاصة</h1>
+            <p class="page-subtitle">استفد من أفضل العروض والخصومات على حلوياتنا المميزة لفترة محدودة</p>
+        </div>
+    </header>
+    
+    <!-- العروض الحالية -->
+    <section class="section-padding fade-in" style="animation-delay: 0.2s;">
+        <div class="container">
+            <h2 class="section-title">العروض الحالية</h2>
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="offer-card">
+                        <div class="offer-badge">خصم 30%</div>
+                        <div class="offer-img">
+                            <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="عرض الشوكولاتة">
+                        </div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">خصم على جميع أنواع الشوكولاتة</h3>
+                            <p class="offer-description">احصل على خصم 30% على جميع أنواع الشوكولاتة البلجيكية والفاخرة عند شرائك أكثر من كيلو</p>
+                            <div class="offer-price">
+                                <span class="discount">30% خصم</span>
+                                <span class="old-price">150 ر.س</span>
+                                <span class="current-price">105 ر.س</span>
+                            </div>
+                            <div class="offer-timer">
+                                <div class="timer-title">ينتهي العرض خلال:</div>
+                                <div class="timer-numbers">
+                                    <div class="timer-unit">
+                                        <div class="timer-value" id="days1">03</div>
+                                        <div class="timer-label">أيام</div>
+                                    </div>
+                                    <div class="timer-unit">
+                                        <div class="timer-value" id="hours1">12</div>
+                                        <div class="timer-label">ساعات</div>
+                                    </div>
+                                    <div class="timer-unit">
+                                        <div class="timer-value" id="minutes1">45</div>
+                                        <div class="timer-label">دقائق</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary w-100 mt-3" style="background: linear-gradient(45deg, var(--primary-color), var(--accent-color)); border: none; padding: 12px; border-radius: 10px; font-weight: bold;">استفد من العرض</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="offer-card">
+                        <div class="offer-badge">2+1 مجاناً</div>
+                        <div class="offer-img">
+                            <img src="https://images.unsplash.com/photo-1563241527-3004b7be0ffd?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="عرض الحلويات الشرقية">
+                        </div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">اشتري 2 واحصل على 1 مجاناً</h3>
+                            <p class="offer-description">عرض خاص على الحلويات الشرقية: عند شراء قطعتين من الحلويات الشرقية تحصل على قطعة ثالثة مجاناً</p>
+                            <div class="offer-price">
+                                <span class="discount">مجاناً</span>
+                                <span class="old-price">75 ر.س</span>
+                                <span class="current-price">50 ر.س</span>
+                            </div>
+                            <div class="offer-timer">
+                                <div class="timer-title">ينتهي العرض خلال:</div>
+                                <div class="timer-numbers">
+                                    <div class="timer-unit">
+                                        <div class="timer-value" id="days2">05</div>
+                                        <div class="timer-label">أيام</div>
+                                    </div>
+                                    <div class="timer-unit">
+                                        <div class="timer-value" id="hours2">08</div>
+                                        <div class="timer-label">ساعات</div>
+                                    </div>
+                                    <div class="timer-unit">
+                                        <div class="timer-value" id="minutes2">30</div>
+                                        <div class="timer-label">دقائق</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary w-100 mt-3" style="background: linear-gradient(45deg, var(--primary-color), var(--accent-color)); border: none; padding: 12px; border-radius: 10px; font-weight: bold;">استفد من العرض</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="offer-card">
+                        <div class="offer-badge">خصم 25%</div>
+                        <div class="offer-img">
+                            <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="عرض الحلويات الغربية">
+                        </div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">خصم على الحلويات الفرنسية</h3>
+                            <p class="offer-description">خصم 25% على جميع أنواع الحلويات الفرنسية والإيطالية بما في ذلك التارت والماكرون</p>
+                            <div class="offer-price">
+                                <span class="discount">25% خصم</span>
+                                <span class="old-price">200 ر.س</span>
+                                <span class="current-price">150 ر.س</span>
+                            </div>
+                            <div class="offer-timer">
+                                <div class="timer-title">ينتهي العرض خلال:</div>
+                                <div class="timer-numbers">
+                                    <div class="timer-unit">
+                                        <div class="timer-value" id="days3">07</div>
+                                        <div class="timer-label">أيام</div>
+                                    </div>
+                                    <div class="timer-unit">
+                                        <div class="timer-value" id="hours3">15</div>
+                                        <div class="timer-label">ساعات</div>
+                                    </div>
+                                    <div class="timer-unit">
+                                        <div class="timer-value" id="minutes3">20</div>
+                                        <div class="timer-label">دقائق</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary w-100 mt-3" style="background: linear-gradient(45deg, var(--primary-color), var(--accent-color)); border: none; padding: 12px; border-radius: 10px; font-weight: bold;">استفد من العرض</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- عرض مميز -->
+    <section class="fade-in" style="animation-delay: 0.4s;">
+        <div class="container">
+            <div class="featured-offer">
+                <div class="featured-badge">العرض المميز</div>
+                <h2 class="featured-title">خصم 40% على أول طلب عبر التطبيق</h2>
+                <p class="featured-description">قم بتحميل تطبيق "كاندي" واحصل على خصم 40% على طلبك الأول مع توصيل مجاني إلى باب منزلك. العرض ساري لمدة أسبوع فقط!</p>
+                <button class="btn btn-primary" style="background: linear-gradient(45deg, var(--secondary-color), #ff9e6d); border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; font-size: 1.1rem;">تحميل التطبيق الآن</button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- العروض الموسمية -->
+    <section class="seasonal-offers section-padding fade-in" style="animation-delay: 0.6s;">
+        <div class="container">
+            <h2 class="section-title">العروض الموسمية</h2>
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="seasonal-card">
+                        <div class="seasonal-badge">رمضان كريم</div>
+                        <div class="seasonal-img">
+                            <img src="https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="عروض رمضان">
+                        </div>
+                        <div class="seasonal-content">
+                            <h3 class="offer-title">خصومات رمضان المبارك</h3>
+                            <p class="offer-description">احتفل معنا برمضان مع خصومات تصل إلى 35% على تشكيلة الحلويات الشرقية والغربية. عروض خاصة على صناديق الهداية والحلويات التقليدية.</p>
+                            <div class="offer-price">
+                                <span class="discount">35% خصم</span>
+                                <span class="current-price">ابتداءً من 25 ر.س</span>
+                            </div>
+                            <button class="btn btn-primary w-100 mt-3" style="background: linear-gradient(45deg, var(--primary-color), var(--accent-color)); border: none; padding: 12px; border-radius: 10px; font-weight: bold;">استعرض العروض</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6 mb-4">
+                    <div class="seasonal-card">
+                        <div class="seasonal-badge">أعياد الميلاد</div>
+                        <div class="seasonal-img">
+                            <img src="https://images.unsplash.com/photo-1533134242443-d4fd215305ad?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="عروض الأعياد">
+                        </div>
+                        <div class="seasonal-content">
+                            <h3 class="offer-title">تخفيضات أعياد الميلاد</h3>
+                            <p class="offer-description">احتفل بأعياد الميلاد مع تشكيلة خاصة من الكيك والحلويات المزينة. خصم 20% على جميع كعكات الأعياد مع تزيين مجاني حسب الطلب.</p>
+                            <div class="offer-price">
+                                <span class="discount">20% خصم</span>
+                                <span class="current-price">ابتداءً من 60 ر.س</span>
+                            </div>
+                            <button class="btn btn-primary w-100 mt-3" style="background: linear-gradient(45deg, var(--primary-color), var(--accent-color)); border: none; padding: 12px; border-radius: 10px; font-weight: bold;">استعرض العروض</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- عروض إضافية -->
+    <section class="section-padding fade-in" style="animation-delay: 0.8s;">
+        <div class="container">
+            <h2 class="section-title">عروض أخرى</h2>
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="offer-card">
+                        <div class="offer-badge">توصيل مجاني</div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">توصيل مجاني</h3>
+                            <p class="offer-description">توصيل مجاني لجميع الطلبات التي تزيد عن 150 ريال داخل المدينة</p>
+                            <button class="btn btn-outline-primary w-100 mt-3" style="border-color: var(--primary-color); color: var(--primary-color);">اطلب الآن</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="offer-card">
+                        <div class="offer-badge">خصم 15%</div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">خصم للعملاء الجدد</h3>
+                            <p class="offer-description">احصل على خصم 15% على طلبك الأول من متجر كاندي</p>
+                            <button class="btn btn-outline-primary w-100 mt-3" style="border-color: var(--primary-color); color: var(--primary-color);">استفد من العرض</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="offer-card">
+                        <div class="offer-badge">هدية مجانية</div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">هدية مع كل طلب</h3>
+                            <p class="offer-description">احصل على علبة شوكولاتة صغيرة هدية مع كل طلب يزيد عن 200 ريال</p>
+                            <button class="btn btn-outline-primary w-100 mt-3" style="border-color: var(--primary-color); color: var(--primary-color);">اطلب الآن</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <div class="offer-card">
+                        <div class="offer-badge">خصم 10%</div>
+                        <div class="offer-content">
+                            <h3 class="offer-title">خصم للطلبات المتكررة</h3>
+                            <p class="offer-description">خصم 10% على طلبك الثاني من نفس المنتج خلال أسبوع</p>
+                            <button class="btn btn-outline-primary w-100 mt-3" style="border-color: var(--primary-color); color: var(--primary-color);">استفد من العرض</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- الفوتر -->
+    <footer class="footer fade-in" style="animation-delay: 1s;">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-5 mb-lg-0">
+                    <div class="footer-logo">كن<span>دي</span></div>
+                    <p>متجر الحلويات الأول في المنطقة، نقدم تشكيلة واسعة من الحلويات الشرقية والغربية المصنوعة بأيدٍ ماهرة وبأجود المكونات.</p>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-snapchat"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-5 mb-lg-0">
+                    <div class="footer-links">
+                        <h5>روابط سريعة</h5>
+                        <ul>
+                            <li><a href="home.html">الرئيسية</a></li>
+                            <li><a href="categories.html">الفئات</a></li>
+                            <li><a href="offers.html">العروض</a></li>
+                            <li><a href="#">من نحن</a></li>
+                            <li><a href="#">اتصل بنا</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-5 mb-md-0">
+                    <div class="footer-links">
+                        <h5>فئات الحلويات</h5>
+                        <ul>
+                            <li><a href="#">شوكولاتة</a></li>
+                            <li><a href="#">حلويات شرقية</a></li>
+                            <li><a href="#">حلويات غربية</a></li>
+                            <li><a href="#">كيك ومعجنات</a></li>
+                            <li><a href="#">حلويات صحية</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="footer-links">
+                        <h5>معلومات التواصل</h5>
+                        <ul>
+                            <li><i class="fas fa-map-marker-alt me-2"></i>الرياض، المملكة العربية السعودية</li>
+                            <li><i class="fas fa-phone me-2"></i>+966 50 000 0000</li>
+                            <li><i class="fas fa-envelope me-2"></i>info@candy-store.com</li>
+                            <li><i class="fas fa-clock me-2"></i>من 8 صباحاً حتى 10 مساءً</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>جميع الحقوق محفوظة © 2023 - متجر كاندي للحلويات</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- شريط التبويب السفلي -->
+    <nav class="tab-bar">
+        <a href="home.html" class="tab-item">
+            <i class="fas fa-home"></i>
+            <span>الرئيسية</span>
+        </a>
+        <a href="categories.html" class="tab-item">
+            <i class="fas fa-th-large"></i>
+            <span>الفئات</span>
+        </a>
+        <a href="offers.html" class="tab-item active">
+            <i class="fas fa-tag"></i>
+            <span>العروض</span>
+        </a>
+        <a href="#" class="tab-item">
+            <i class="fas fa-shopping-cart"></i>
+            <span>السلة</span>
+        </a>
+        <a href="#" class="tab-item">
+            <i class="fas fa-user"></i>
+            <span>حسابي</span>
+        </a>
+    </nav>
+    
+    <!-- Bootstrap JS و jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // إنشاء فقاعات متحركة عشوائية
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            const colors = [
+                'rgba(255, 107, 139, 0.1)',
+                'rgba(255, 209, 102, 0.1)',
+                'rgba(166, 99, 204, 0.1)',
+                'rgba(106, 5, 114, 0.1)'
+            ];
+            
+            for (let i = 0; i < 20; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                
+                const size = Math.random() * 60 + 20;
+                const colorIndex = Math.floor(Math.random() * colors.length);
+                
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.top = `${Math.random() * 100}%`;
+                bubble.style.background = colors[colorIndex];
+                bubble.style.animationDelay = `${Math.random() * 15}s`;
+                bubble.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+        
+        // إنشاء نقاط بريق متحركة
+        function createSparkles() {
+            const sparklesContainer = document.getElementById('sparkles');
+            
+            for (let i = 0; i < 20; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.classList.add('sparkle');
+                
+                sparkle.style.left = `${Math.random() * 100}%`;
+                sparkle.style.top = `${Math.random() * 100}%`;
+                sparkle.style.animationDelay = `${Math.random() * 3}s`;
+                sparkle.style.animationDuration = `${Math.random() * 2 + 1}s`;
+                
+                sparklesContainer.appendChild(sparkle);
+            }
+        }
+        
+        // تفعيل التبويب النشط في شريط التبويب السفلي
+        function setupTabBar() {
+            $('.tab-item').click(function(e) {
+                e.preventDefault();
+                $('.tab-item').removeClass('active');
+                $(this).addClass('active');
+                
+                const target = $(this).attr('href');
+                
+                if (target && target !== '#' && !target.includes('javascript')) {
+                    // في الإصدار الكامل، سيتم توجيه المستخدم للصفحة المطلوبة
+                    // window.location.href = target;
+                }
+            });
+        }
+        
+        // عداد تنازلي للعروض
+        function setupCountdownTimers() {
+            // أوقات انتهاء العروض (يمكن تعديلها)
+            const endTimes = [
+                new Date(Date.now() + 3 * 24 * 60 * 60 * 1000 + 12 * 60 * 60 * 1000 + 45 * 60 * 1000), // 3 أيام، 12 ساعة، 45 دقيقة
+                new Date(Date.now() + 5 * 24 * 60 * 60 * 1000 + 8 * 60 * 60 * 1000 + 30 * 60 * 1000), // 5 أيام، 8 ساعة، 30 دقيقة
+                new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 + 15 * 60 * 60 * 1000 + 20 * 60 * 1000)  // 7 أيام، 15 ساعة، 20 دقيقة
+            ];
+            
+            function updateCountdown() {
+                const now = new Date();
+                
+                for (let i = 0; i < endTimes.length; i++) {
+                    const endTime = endTimes[i];
+                    const timeLeft = endTime - now;
+                    
+                    if (timeLeft > 0) {
+                        const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+                        const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                        const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                        
+                        // تحديث القيم في الصفحة
+                        $(`#days${i+1}`).text(days.toString().padStart(2, '0'));
+                        $(`#hours${i+1}`).text(hours.toString().padStart(2, '0'));
+                        $(`#minutes${i+1}`).text(minutes.toString().padStart(2, '0'));
+                    } else {
+                        // إذا انتهى الوقت
+                        $(`#days${i+1}`).text('00');
+                        $(`#hours${i+1}`).text('00');
+                        $(`#minutes${i+1}`).text('00');
+                    }
+                }
+            }
+            
+            // تحديث العداد كل دقيقة
+            updateCountdown();
+            setInterval(updateCountdown, 60000);
+        }
+        
+        // إضافة تأثيرات تفاعلية للبطاقات
+        function setupCardEffects() {
+            // إضافة تأثيرات للعروض عند التمرير
+            $(window).scroll(function() {
+                $('.fade-in').each(function() {
+                    const elementTop = $(this).offset().top;
+                    const elementBottom = elementTop + $(this).outerHeight();
+                    const viewportTop = $(window).scrollTop();
+                    const viewportBottom = viewportTop + $(window).height();
+                    
+                    if (elementBottom > viewportTop && elementTop < viewportBottom) {
+                        $(this).addClass('animated');
+                    }
+                });
+            });
+            
+            // تفعيل تأثيرات التمرير عند التحميل
+            $(window).trigger('scroll');
+        }
+        
+        // تأثيرات عند النقر على أزرار الاستفادة من العرض
+        function setupOfferButtons() {
+            $('.btn-primary').click(function(e) {
+                if (!$(this).hasClass('btn-outline-primary')) {
+                    e.preventDefault();
+                    
+                    // تأثير الاهتزاز
+                    $(this).addClass('vibrate');
+                    setTimeout(() => {
+                        $(this).removeClass('vibrate');
+                    }, 300);
+                    
+                    // الحصول على عنوان العرض
+                    const offerTitle = $(this).closest('.offer-card, .seasonal-card').find('.offer-title').text();
+                    alert(`جاري إضافة العرض "${offerTitle}" إلى سلة التسوق الخاصة بك!`);
+                    
+                    // في الإصدار الكامل، سيتم توجيه المستخدم لصفحة السلة أو تنفيذ الطلب
+                }
+            });
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        $(document).ready(function() {
+            // إنشاء التأثيرات البصرية
+            createBubbles();
+            createSparkles();
+            
+            // إعداد شريط التبويب السفلي
+            setupTabBar();
+            
+            // إعداد عدادات التنازل
+            setupCountdownTimers();
+            
+            // إعداد تأثيرات البطاقات
+            setupCardEffects();
+            
+            // إعداد تأثيرات أزرار العروض
+            setupOfferButtons();
+            
+            // تأثيرات إضافية للشريط السفلي عند التمرير
+            $(window).scroll(function() {
+                const scrollPosition = $(window).scrollTop();
+                if (scrollPosition > 100) {
+                    $('.tab-bar').css('background-color', 'rgba(255, 255, 255, 0.98)');
+                } else {
+                    $('.tab-bar').css('background-color', 'rgba(255, 255, 255, 0.95)');
+                }
+            });
+            
+            // إضافة أنيميشن اهتزاز للأزرار
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes vibrate {
+                    0% { transform: translate(0); }
+                    20% { transform: translate(-2px, 2px); }
+                    40% { transform: translate(-2px, -2px); }
+                    60% { transform: translate(2px, 2px); }
+                    80% { transform: translate(2px, -2px); }
+                    100% { transform: translate(0); }
+                }
+                .vibrate {
+                    animation: vibrate 0.3s linear;
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>

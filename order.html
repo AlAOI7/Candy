@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كاندي - طلباتي</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri&family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b8b;
+            --secondary-color: #ffd166;
+            --accent-color: #a663cc;
+            --dark-color: #6a0572;
+            --light-color: #fff9ec;
+            --text-color: #333333;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --success-color: #06d6a0;
+            --warning-color: #ffd166;
+            --danger-color: #ef476f;
+            --info-color: #118ab2;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'El Messiri', sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* الفقاعات المتحركة في الخلفية */
+        .bubbles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 107, 139, 0.1);
+            animation: float 15s infinite ease-in-out;
+            box-shadow: 0 0 20px rgba(255, 107, 139, 0.2);
+        }
+        
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0) rotate(0deg) scale(1); 
+            }
+            33% { 
+                transform: translateY(-30px) rotate(120deg) scale(1.1); 
+            }
+            66% { 
+                transform: translateY(20px) rotate(240deg) scale(0.9); 
+            }
+        }
+        
+        /* شريط التنقل */
+        .orders-navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-brand {
+            font-family: 'Amiri', serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-brand span {
+            color: var(--primary-color);
+        }
+        
+        .nav-link {
+            color: var(--dark-color);
+            font-weight: 600;
+            margin: 0 0.8rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary-color);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        /* عنوان الصفحة */
+        .page-header {
+            text-align: center;
+            padding: 3rem 0 1rem;
+            position: relative;
+        }
+        
+        .page-title {
+            font-family: 'Amiri', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .page-title span {
+            color: var(--primary-color);
+        }
+        
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border-radius: 5px;
+        }
+        
+        .page-subtitle {
+            font-size: 1.3rem;
+            color: #666;
+            max-width: 800px;
+            margin: 1rem auto;
+            line-height: 1.6;
+        }
+        
+        /* إحصائيات الطلبات */
+        .orders-stats {
+            max-width: 1200px;
+            margin: 2rem auto 3rem;
+            padding: 0 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.8rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 8px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .stat-icon.total {
+            background: linear-gradient(135deg, var(--accent-color), #8a2be2);
+        }
+        
+        .stat-icon.pending {
+            background: linear-gradient(135deg, var(--warning-color), #ff9e00);
+        }
+        
+        .stat-icon.processing {
+            background: linear-gradient(135deg, var(--info-color), #1e90ff);
+        }
+        
+        .stat-icon.delivered {
+            background: linear-gradient(135deg, var(--success-color), #00b894);
+        }
+        
+        .stat-content {
+            flex-grow: 1;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            line-height: 1;
+            margin-bottom: 0.3rem;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-weight: 600;
+        }
+        
+        /* فلاتر الطلبات */
+        .orders-filters {
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+            padding: 0 20px;
+        }
+        
+        .filter-container {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        
+        .filter-tab {
+            padding: 0.8rem 1.5rem;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            color: var(--text-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .filter-tab:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 139, 0.1);
+        }
+        
+        .filter-tab.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border-color: transparent;
+        }
+        
+        .search-box {
+            position: relative;
+            min-width: 250px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 0.9rem 1.2rem 0.9rem 3rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 1rem;
+            background-color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 107, 139, 0.2);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-color);
+        }
+        
+        /* حاوية الطلبات */
+        .orders-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 5rem;
+        }
+        
+        /* قائمة الطلبات */
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        
+        .order-card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            position: relative;
+        }
+        
+        .order-card:hover {
+            transform: translateY(-10px) rotateX(3deg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .order-header {
+            padding: 1.8rem;
+            background: linear-gradient(135deg, rgba(255, 107, 139, 0.1), rgba(166, 99, 204, 0.1));
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .order-id {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--dark-color);
+        }
+        
+        .order-date {
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .order-status {
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-pending {
+            background-color: rgba(255, 209, 102, 0.2);
+            color: #b38b00;
+        }
+        
+        .status-processing {
+            background-color: rgba(17, 138, 178, 0.2);
+            color: var(--info-color);
+        }
+        
+        .status-shipped {
+            background-color: rgba(106, 5, 114, 0.2);
+            color: var(--dark-color);
+        }
+        
+        .status-delivered {
+            background-color: rgba(6, 214, 160, 0.2);
+            color: var(--success-color);
+        }
+        
+        .status-cancelled {
+            background-color: rgba(239, 71, 111, 0.2);
+            color: var(--danger-color);
+        }
+        
+        .order-body {
+            padding: 1.8rem;
+        }
+        
+        .order-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 1.8rem;
+        }
+        
+        .order-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 15px;
+            background-color: rgba(255, 209, 102, 0.1);
+            flex: 1;
+            min-width: 200px;
+            transition: all 0.3s ease;
+        }
+        
+        .order-item:hover {
+            background-color: rgba(255, 107, 139, 0.1);
+            transform: translateX(-5px);
+        }
+        
+        .item-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .item-details {
+            flex-grow: 1;
+        }
+        
+        .item-name {
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.3rem;
+        }
+        
+        .item-price {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        .order-summary {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px dashed #eee;
+        }
+        
+        .order-total {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--primary-color);
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-view {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+        }
+        
+        .btn-view:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(166, 99, 204, 0.3);
+        }
+        
+        .btn-track {
+            background: transparent;
+            border: 2px solid var(--info-color);
+            color: var(--info-color);
+        }
+        
+        .btn-track:hover {
+            background-color: rgba(17, 138, 178, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .btn-reorder {
+            background: transparent;
+            border: 2px solid var(--success-color);
+            color: var(--success-color);
+        }
+        
+        .btn-reorder:hover {
+            background-color: rgba(6, 214, 160, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        /* شريط تتبع الطلب */
+        .tracking-section {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(255, 209, 102, 0.1);
+            border-radius: 15px;
+            display: none;
+        }
+        
+        .tracking-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tracking-title {
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .tracking-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 2rem 0;
+        }
+        
+        .tracking-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background-color: #e0e0e0;
+            z-index: 1;
+        }
+        
+        .tracking-bar {
+            position: absolute;
+            top: 20px;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+            z-index: 2;
+            transition: width 0.5s ease;
+        }
+        
+        .tracking-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            width: 25%;
+        }
+        
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: white;
+            border: 4px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #777;
+            margin-bottom: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .tracking-step.active .step-icon {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .tracking-step.completed .step-icon {
+            border-color: var(--success-color);
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .step-label {
+            font-weight: 600;
+            color: #777;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .tracking-step.active .step-label {
+            color: var(--primary-color);
+        }
+        
+        .tracking-step.completed .step-label {
+            color: var(--success-color);
+        }
+        
+        /* تفاصيل الطلب في نافذة منبثقة */
+        .order-detail-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .order-detail-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .order-detail-card {
+            background: white;
+            border-radius: 30px;
+            max-width: 900px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.7);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .order-detail-overlay.active .order-detail-card {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        .close-detail {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+        
+        .close-detail:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: rotate(90deg);
+        }
+        
+        .order-detail-header {
+            background: linear-gradient(135deg, var(--dark-color), var(--accent-color));
+            padding: 2.5rem;
+            color: white;
+            position: relative;
+        }
+        
+        .order-detail-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+        
+        .detail-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            color: white;
+        }
+        
+        .detail-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+        
+        .detail-meta p {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .order-detail-body {
+            padding: 2.5rem;
+        }
+        
+        .detail-section {
+            margin-bottom: 2.5rem;
+        }
+        
+        .detail-section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid var(--secondary-color);
+            display: inline-block;
+        }
+        
+        /* رسالة عدم وجود طلبات */
+        .no-orders {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: white;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .no-orders-icon {
+            font-size: 5rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            opacity: 0.7;
+        }
+        
+        .no-orders h3 {
+            font-size: 2rem;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+        }
+        
+        .no-orders p {
+            color: #666;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .btn-start-shopping {
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 15px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .btn-start-shopping:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(166, 99, 204, 0.4);
+        }
+        
+        /* حلويات متحركة */
+        .floating-candy {
+            position: fixed;
+            font-size: 2.5rem;
+            opacity: 0.7;
+            z-index: -1;
+            pointer-events: none;
+            animation: floatCandy 20s infinite linear;
+        }
+        
+        @keyframes floatCandy {
+            0% { 
+                transform: translate(0, 0) rotate(0deg); 
+            }
+            25% { 
+                transform: translate(100px, 100px) rotate(90deg); 
+            }
+            50% { 
+                transform: translate(0, 200px) rotate(180deg); 
+            }
+            75% { 
+                transform: translate(-100px, 100px) rotate(270deg); 
+            }
+            100% { 
+                transform: translate(0, 0) rotate(360deg); 
+            }
+        }
+        
+        /* تذييل الصفحة */
+        .footer {
+            background: linear-gradient(135deg, var(--dark-color), #4a036d);
+            color: white;
+            padding: 3rem 0 2rem;
+            margin-top: 5rem;
+            position: relative;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+        
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .footer-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary-color);
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .footer-links a:hover {
+            color: var(--secondary-color);
+            transform: translateX(-5px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* تصميم للهواتف */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2.8rem;
+            }
+            
+            .page-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .filter-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+            
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .order-items {
+                flex-direction: column;
+            }
+            
+            .order-summary {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .tracking-steps {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .tracking-step {
+                width: 50%;
+                margin-bottom: 2rem;
+            }
+            
+            .order-detail-header {
+                padding: 2rem 1.5rem;
+            }
+            
+            .detail-title {
+                font-size: 1.8rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 2.2rem;
+            }
+            
+            .nav-brand {
+                font-size: 1.8rem;
+            }
+            
+            .stat-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .order-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .btn-action {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .tracking-step {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- الفقاعات المتحركة في الخلفية -->
+    <div class="bubbles" id="bubbles"></div>
+    
+    <!-- حلويات متحركة في الخلفية -->
+    <div class="floating-candy" style="top: 10%; left: 5%; animation-delay: 0s;">🍬</div>
+    <div class="floating-candy" style="top: 20%; left: 90%; animation-delay: 2s;">🍫</div>
+    <div class="floating-candy" style="top: 70%; left: 10%; animation-delay: 4s;">🍭</div>
+    <div class="floating-candy" style="top: 80%; left: 85%; animation-delay: 6s;">🍩</div>
+    <div class="floating-candy" style="top: 40%; left: 15%; animation-delay: 8s;">🧁</div>
+    
+    <!-- شريط التنقل -->
+    <nav class="orders-navbar">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="index.html" class="nav-brand">
+                    <i class="fas fa-candy-cane"></i>
+                    كن<span>دي</span>
+                </a>
+                
+                <div class="d-none d-md-flex">
+                    <a href="index.html" class="nav-link">الرئيسية</a>
+                    <a href="products.html" class="nav-link">المنتجات</a>
+                    <a href="booking.html" class="nav-link">الحجز</a>
+                    <a href="payment.html" class="nav-link">الدفع</a>
+                    <a href="invoice.html" class="nav-link">الفواتير</a>
+                    <a href="#" class="nav-link active">طلباتي</a>
+                </div>
+                
+                <div class="d-md-none">
+                    <button class="btn" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu">
+                        <i class="fas fa-bars fa-lg"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- قائمة الهاتف -->
+            <div class="collapse mt-3" id="mobileMenu">
+                <div class="d-flex flex-column">
+                    <a href="index.html" class="nav-link mb-2">الرئيسية</a>
+                    <a href="products.html" class="nav-link mb-2">المنتجات</a>
+                    <a href="booking.html" class="nav-link mb-2">الحجز</a>
+                    <a href="payment.html" class="nav-link mb-2">الدفع</a>
+                    <a href="invoice.html" class="nav-link mb-2">الفواتير</a>
+                    <a href="#" class="nav-link active">طلباتي</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- عنوان الصفحة -->
+    <header class="page-header">
+        <h1 class="page-title">طلبات<span>ي</span></h1>
+        <p class="page-subtitle">تابع جميع طلباتك السابقة، اطلع على تفاصيلها، وتتبع حالة الشحن والتوصيل.</p>
+    </header>
+    
+    <!-- إحصائيات الطلبات -->
+    <div class="orders-stats">
+        <div class="stats-grid" id="stats-grid">
+            <!-- سيتم إضافة الإحصائيات عبر الجافاسكريبت -->
+        </div>
+    </div>
+    
+    <!-- فلاتر الطلبات -->
+    <div class="orders-filters">
+        <div class="filter-container">
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-filter="all">
+                    <i class="fas fa-th-large"></i> الكل
+                </button>
+                <button class="filter-tab" data-filter="pending">
+                    <i class="fas fa-clock"></i> قيد الانتظار
+                </button>
+                <button class="filter-tab" data-filter="processing">
+                    <i class="fas fa-cogs"></i> قيد المعالجة
+                </button>
+                <button class="filter-tab" data-filter="delivered">
+                    <i class="fas fa-check-circle"></i> منفذة
+                </button>
+                <button class="filter-tab" data-filter="cancelled">
+                    <i class="fas fa-times-circle"></i> ملغية
+                </button>
+            </div>
+            
+            <div class="search-box">
+                <input type="text" class="search-input" id="search-orders" placeholder="ابحث برقم الطلب...">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- حاوية الطلبات -->
+    <div class="orders-container">
+        <!-- قائمة الطلبات -->
+        <div class="orders-list" id="orders-list">
+            <!-- سيتم إضافة الطلبات عبر الجافاسكريبت -->
+        </div>
+        
+        <!-- رسالة عدم وجود طلبات -->
+        <div class="no-orders" id="no-orders" style="display: none;">
+            <div class="no-orders-icon">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <h3>لا توجد طلبات بعد</h3>
+            <p>لم تقم بأي طلبات حتى الآن. ابدأ رحلة التسوق الآن واكتشف تشكيلتنا الواسعة من الحلويات اللذيذة!</p>
+            <button class="btn-start-shopping" id="start-shopping-btn">
+                <i class="fas fa-shopping-cart"></i> ابدأ التسوق الآن
+            </button>
+        </div>
+    </div>
+    
+    <!-- تفاصيل الطلب في نافذة منبثقة -->
+    <div class="order-detail-overlay" id="order-detail-overlay">
+        <div class="order-detail-card">
+            <div class="close-detail" id="close-detail">
+                <i class="fas fa-times"></i>
+            </div>
+            
+            <div class="order-detail-header">
+                <h2 class="detail-title">تفاصيل الطلب <span id="detail-order-id"></span></h2>
+                <div class="detail-meta">
+                    <p><i class="fas fa-calendar-alt"></i> <span id="detail-order-date"></span></p>
+                    <p><i class="fas fa-tag"></i> <span id="detail-order-status"></span></p>
+                    <p><i class="fas fa-money-bill-wave"></i> <span id="detail-order-total"></span></p>
+                </div>
+            </div>
+            
+            <div class="order-detail-body">
+                <div class="detail-section">
+                    <h3 class="detail-section-title">المنتجات</h3>
+                    <div id="detail-products-list">
+                        <!-- سيتم إضافة المنتجات عبر الجافاسكريبت -->
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <h3 class="detail-section-title">معلومات التوصيل</h3>
+                    <div id="detail-shipping-info">
+                        <!-- سيتم إضافة معلومات التوصيل عبر الجافاسكريبت -->
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <h3 class="detail-section-title">معلومات الدفع</h3>
+                    <div id="detail-payment-info">
+                        <!-- سيتم إضافة معلومات الدفع عبر الجافاسكريبت -->
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <h3 class="detail-section-title">تتبع الطلب</h3>
+                    <div class="tracking-steps" id="detail-tracking-steps">
+                        <!-- سيتم إضافة خطوات التتبع عبر الجافاسكريبت -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- تذييل الصفحة -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3 class="footer-title">كندي</h3>
+                <p>متجر كاندي للحلويات يقدم أجود أنواع الحلويات الشرقية والغربية بأيدٍ ماهرة وبأجود المكونات.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3 class="footer-title">روابط سريعة</h3>
+                <ul class="footer-links">
+                    <li><a href="index.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+                    <li><a href="products.html"><i class="fas fa-box-open"></i> المنتجات</a></li>
+                    <li><a href="booking.html"><i class="fas fa-clipboard-check"></i> الحجز</a></li>
+                    <li><a href="invoice.html"><i class="fas fa-file-invoice"></i> الفواتير</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3 class="footer-title">تواصل معنا</h3>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="fas fa-phone"></i> +966 11 123 4567</a></li>
+                    <li><a href="#"><i class="fas fa-envelope"></i> info@candy-store.com</a></li>
+                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> الرياض، السعودية</a></li>
+                    <li><a href="#"><i class="fas fa-clock"></i> الأحد - الخميس: 9 ص - 10 م</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>جميع الحقوق محفوظة © 2023 - متجر كاندي للحلويات</p>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap JS و jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // بيانات الطلبات
+        const ordersData = [
+            {
+                id: 'CND-2023-8562',
+                date: '15 نوفمبر 2023',
+                status: 'delivered',
+                statusText: 'منفذ',
+                total: '245.00 ر.س',
+                items: [
+                    {
+                        id: 1,
+                        name: 'مزيج الحلويات الشرقية الفاخر',
+                        image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        price: '45.00 ر.س',
+                        quantity: 2
+                    },
+                    {
+                        id: 2,
+                        name: 'كيك الشوكولاتة الفاخر',
+                        image: 'https://images.unsplash.com/photo-1559620192-032c64bc86af?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        price: '85.00 ر.س',
+                        quantity: 1
+                    }
+                ],
+                shipping: {
+                    address: 'شارع الملك فهد، حي العليا، الرياض 12345',
+                    method: 'التوصيل السريع',
+                    estimatedDelivery: '15 نوفمبر 2023'
+                },
+                payment: {
+                    method: 'بطاقة ائتمان',
+                    reference: 'PAY-8562-2023',
+                    status: 'مدفوعة'
+                },
+                tracking: {
+                    currentStep: 4,
+                    steps: [
+                        { id: 1, label: 'تم استلام الطلب', date: '15 نوفمبر - 10:00' },
+                        { id: 2, label: 'قيد التحضير', date: '15 نوفمبر - 10:30' },
+                        { id: 3, label: 'قيد التوصيل', date: '15 نوفمبر - 11:15' },
+                        { id: 4, label: 'تم التسليم', date: '15 نوفمبر - 12:45' }
+                    ]
+                }
+            },
+            {
+                id: 'CND-2023-8451',
+                date: '14 نوفمبر 2023',
+                status: 'processing',
+                statusText: 'قيد المعالجة',
+                total: '165.00 ر.س',
+                items: [
+                    {
+                        id: 3,
+                        name: 'علبة الدونات المتنوعة',
+                        image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        price: '65.00 ر.س',
+                        quantity: 1
+                    },
+                    {
+                        id: 4,
+                        name: 'مربى التوت الطبيعي',
+                        image: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        price: '32.00 ر.س',
+                        quantity: 2
+                    },
+                    {
+                        id: 5,
+                        name: 'شوكولاتة بلجيكية فاخرة',
+                        image: 'https://images.unsplash.com/photo-1511381939415-e44015466834?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        price: '75.00 ر.س',
+                        quantity: 1
+                    }
+                ],
+                shipping: {
+                    address: 'حي النخيل، شارع العليا العام، الرياض',
+                    method: 'التوصيل العادي',
+                    estimatedDelivery: '16 نوفمبر 2023'
+                },
+                payment: {
+                    method: 'حوالة بنكية',
+                    reference: 'PAY-8451-2023',
+                    status: 'مدفوعة'
+                },
+                tracking: {
+                    currentStep: 2,
+                    steps: [
+                        { id: 1, label: 'تم استلام الطلب', date: '14 نوفمبر - 15:30' },
+                        { id: 2, label: 'قيد التحضير', date: '15 نوفمبر - 09:00' },
+                        { id: 3, label: 'قيد التوصيل', date: 'قريباً' },
+                        { id: 4, label: 'تم التسليم', date: 'قريباً' }
+                    ]
+                }
+            },
+            {
+                id: 'CND-2023-8329',
+                date: '12 نوفمبر 2023',
+                status: 'pending',
+                statusText: 'قيد الانتظار',
+                total: '98.00 ر.س',
+                items: [
+                    {
+                        id: 6,
+                        name: 'حلوى اللوز المحمص',
+                        image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        price: '28.00 ر.س',
+                        quantity: 2
+                    },
+                    {
+                        id: 8,
+                        name: 'بقلاوة بالفستق الحلبي',
+                        image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        price: '52.00 ر.س',
+                        quantity: 1
+                    }
+                ],
+                shipping: {
+                    address: 'حي السلام، شارع الأمير محمد، الرياض',
+                    method: 'الاستلام من المتجر',
+                    estimatedDelivery: '13 نوفمبر 2023'
+                },
+                payment: {
+                    method: 'نقداً عند الاستلام',
+                    reference: 'PAY-8329-2023',
+                    status: 'بانتظار الدفع'
+                },
+                tracking: {
+                    currentStep: 1,
+                    steps: [
+                        { id: 1, label: 'تم استلام الطلب', date: '12 نوفمبر - 18:45' },
+                        { id: 2, label: 'قيد التحضير', date: 'قريباً' },
+                        { id: 3, label: 'قيد التوصيل', date: 'قريباً' },
+                        { id: 4, label: 'تم التسليم', date: 'قريباً' }
+                    ]
+                }
+            },
+            {
+                id: 'CND-2023-8197',
+                date: '10 نوفمبر 2023',
+                status: 'cancelled',
+                statusText: 'ملغية',
+                total: '120.00 ر.س',
+                items: [
+                    {
+                        id: 7,
+                        name: 'ماكورون فرنسي ألوان',
+                        image: 'https://images.unsplash.com/photo-1558326567-98ae2405596b?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80',
+                        price: '95.00 ر.س',
+                        quantity: 1
+                    }
+                ],
+                shipping: {
+                    address: 'حي الورود، شارع الملك عبدالله، الرياض',
+                    method: 'التوصيل السريع',
+                    estimatedDelivery: '11 نوفمبر 2023'
+                },
+                payment: {
+                    method: 'بطاقة ائتمان',
+                    reference: 'PAY-8197-2023',
+                    status: 'ملغية'
+                },
+                tracking: {
+                    currentStep: 0,
+                    steps: [
+                        { id: 1, label: 'تم استلام الطلب', date: '10 نوفمبر - 14:20' },
+                        { id: 2, label: 'قيد التحضير', date: 'ملغية' },
+                        { id: 3, label: 'قيد التوصيل', date: 'ملغية' },
+                        { id: 4, label: 'تم التسليم', date: 'ملغية' }
+                    ]
+                }
+            }
+        ];
+        
+        // إنشاء فقاعات متحركة عشوائية
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            const colors = [
+                'rgba(255, 107, 139, 0.1)',
+                'rgba(255, 209, 102, 0.1)',
+                'rgba(166, 99, 204, 0.1)',
+                'rgba(106, 5, 114, 0.1)'
+            ];
+            
+            for (let i = 0; i < 20; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                
+                const size = Math.random() * 60 + 20;
+                const colorIndex = Math.floor(Math.random() * colors.length);
+                
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.top = `${Math.random() * 100}%`;
+                bubble.style.background = colors[colorIndex];
+                bubble.style.animationDelay = `${Math.random() * 15}s`;
+                bubble.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+        
+        // إنشاء إحصائيات الطلبات
+        function createStats() {
+            const statsGrid = document.getElementById('stats-grid');
+            
+            const stats = [
+                {
+                    icon: 'fas fa-shopping-bag',
+                    value: ordersData.length,
+                    label: 'إجمالي الطلبات',
+                    class: 'total'
+                },
+                {
+                    icon: 'fas fa-clock',
+                    value: ordersData.filter(order => order.status === 'pending').length,
+                    label: 'قيد الانتظار',
+                    class: 'pending'
+                },
+                {
+                    icon: 'fas fa-cogs',
+                    value: ordersData.filter(order => order.status === 'processing').length,
+                    label: 'قيد المعالجة',
+                    class: 'processing'
+                },
+                {
+                    icon: 'fas fa-check-circle',
+                    value: ordersData.filter(order => order.status === 'delivered').length,
+                    label: 'منفذة',
+                    class: 'delivered'
+                }
+            ];
+            
+            statsGrid.innerHTML = '';
+            
+            stats.forEach(stat => {
+                const statCard = document.createElement('div');
+                statCard.className = 'stat-card';
+                
+                statCard.innerHTML = `
+                    <div class="stat-icon ${stat.class}">
+                        <i class="${stat.icon}"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">${stat.value}</div>
+                        <div class="stat-label">${stat.label}</div>
+                    </div>
+                `;
+                
+                statsGrid.appendChild(statCard);
+            });
+        }
+        
+        // إنشاء قائمة الطلبات
+        function createOrders(filter = 'all', searchTerm = '') {
+            const ordersList = document.getElementById('orders-list');
+            const noOrdersMessage = document.getElementById('no-orders');
+            
+            // تصفية الطلبات
+            let filteredOrders = ordersData;
+            
+            if (filter !== 'all') {
+                filteredOrders = ordersData.filter(order => order.status === filter);
+            }
+            
+            // تطبيق البحث
+            if (searchTerm) {
+                const term = searchTerm.toLowerCase();
+                filteredOrders = filteredOrders.filter(order => 
+                    order.id.toLowerCase().includes(term)
+                );
+            }
+            
+            ordersList.innerHTML = '';
+            
+            if (filteredOrders.length === 0) {
+                ordersList.style.display = 'none';
+                noOrdersMessage.style.display = 'block';
+                
+                // تحديث نص رسالة عدم وجود طلبات حسب البحث
+                if (searchTerm) {
+                    noOrdersMessage.querySelector('h3').textContent = 'لم يتم العثور على طلبات';
+                    noOrdersMessage.querySelector('p').textContent = `لا توجد طلبات تطابق "${searchTerm}". جرب البحث برقم طلب مختلف.`;
+                }
+            } else {
+                ordersList.style.display = 'flex';
+                noOrdersMessage.style.display = 'none';
+                
+                filteredOrders.forEach(order => {
+                    const orderCard = document.createElement('div');
+                    orderCard.className = 'order-card';
+                    orderCard.setAttribute('data-order', order.id);
+                    
+                    // إنشاء عناصر الطلب
+                    let itemsHTML = '';
+                    order.items.forEach(item => {
+                        itemsHTML += `
+                            <div class="order-item">
+                                <div class="item-image">
+                                    <img src="${item.image}" alt="${item.name}">
+                                </div>
+                                <div class="item-details">
+                                    <div class="item-name">${item.name}</div>
+                                    <div class="item-price">${item.price} × ${item.quantity}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    // إنشاء تتبع الطلب
+                    const trackingSteps = order.tracking.steps;
+                    let trackingHTML = '';
+                    
+                    if (order.status !== 'cancelled') {
+                        trackingHTML = `
+                            <div class="tracking-section" id="tracking-${order.id}">
+                                <h4 class="tracking-title">
+                                    <i class="fas fa-shipping-fast"></i> تتبع حالة الطلب
+                                </h4>
+                                <div class="tracking-steps">
+                                    <div class="tracking-bar" id="tracking-bar-${order.id}" style="width: ${(order.tracking.currentStep / 4) * 100}%"></div>
+                                    ${trackingSteps.map((step, index) => {
+                                        let stepClass = '';
+                                        if (index + 1 < order.tracking.currentStep) {
+                                            stepClass = 'completed';
+                                        } else if (index + 1 === order.tracking.currentStep) {
+                                            stepClass = 'active';
+                                        }
+                                        
+                                        return `
+                                            <div class="tracking-step ${stepClass}">
+                                                <div class="step-icon">
+                                                    <i class="fas fa-${index === 0 ? 'inbox' : index === 1 ? 'cogs' : index === 2 ? 'shipping-fast' : 'check'}"></i>
+                                                </div>
+                                                <div class="step-label">${step.label}</div>
+                                                <div class="step-date">${step.date}</div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    orderCard.innerHTML = `
+                        <div class="order-header">
+                            <div>
+                                <div class="order-id">${order.id}</div>
+                                <div class="order-date">${order.date}</div>
+                            </div>
+                            <div class="order-status status-${order.status}">
+                                <i class="fas fa-${order.status === 'pending' ? 'clock' : order.status === 'processing' ? 'cogs' : order.status === 'delivered' ? 'check-circle' : 'times-circle'}"></i>
+                                ${order.statusText}
+                            </div>
+                        </div>
+                        <div class="order-body">
+                            <div class="order-items">
+                                ${itemsHTML}
+                            </div>
+                            ${trackingHTML}
+                            <div class="order-summary">
+                                <div class="order-total">${order.total}</div>
+                                <div class="order-actions">
+                                    <button class="btn-action btn-view" data-order="${order.id}">
+                                        <i class="fas fa-eye"></i> عرض التفاصيل
+                                    </button>
+                                    ${order.status === 'processing' || order.status === 'shipped' ? `
+                                        <button class="btn-action btn-track" data-order="${order.id}">
+                                            <i class="fas fa-shipping-fast"></i> تتبع الشحن
+                                        </button>
+                                    ` : ''}
+                                    ${order.status === 'delivered' ? `
+                                        <button class="btn-action btn-reorder" data-order="${order.id}">
+                                            <i class="fas fa-redo"></i> إعادة الطلب
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    ordersList.appendChild(orderCard);
+                });
+            }
+        }
+        
+        // إعداد فلاتر الطلبات
+        function setupFilterTabs() {
+            const filterTabs = document.querySelectorAll('.filter-tab');
+            
+            filterTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // إزالة النشاط من جميع الأزرار
+                    filterTabs.forEach(t => t.classList.remove('active'));
+                    
+                    // إضافة النشاط للزر المحدد
+                    this.classList.add('active');
+                    
+                    // تصفية الطلبات
+                    const filter = this.getAttribute('data-filter');
+                    const searchTerm = document.getElementById('search-orders').value;
+                    createOrders(filter, searchTerm);
+                    
+                    // تأثير النقر
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                });
+            });
+        }
+        
+        // إعداد البحث
+        function setupSearch() {
+            const searchInput = document.getElementById('search-orders');
+            
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value;
+                const activeFilter = document.querySelector('.filter-tab.active').getAttribute('data-filter');
+                createOrders(activeFilter, searchTerm);
+            });
+        }
+        
+        // إعداد أزرار الإجراءات
+        function setupActionButtons() {
+            // عرض تفاصيل الطلب
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.btn-view')) {
+                    const orderId = e.target.closest('.btn-view').getAttribute('data-order');
+                    openOrderDetail(orderId);
+                }
+                
+                // تتبع الشحن
+                if (e.target.closest('.btn-track')) {
+                    const orderId = e.target.closest('.btn-track').getAttribute('data-order');
+                    const trackingSection = document.getElementById(`tracking-${orderId}`);
+                    
+                    if (trackingSection) {
+                        trackingSection.classList.toggle('active');
+                        
+                        // تأثير النقر
+                        const button = e.target.closest('.btn-track');
+                        button.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            button.style.transform = '';
+                        }, 200);
+                    }
+                }
+                
+                // إعادة الطلب
+                if (e.target.closest('.btn-reorder')) {
+                    const orderId = e.target.closest('.btn-reorder').getAttribute('data-order');
+                    reorderItems(orderId);
+                }
+            });
+        }
+        
+        // فتح تفاصيل الطلب
+        function openOrderDetail(orderId) {
+            const order = ordersData.find(o => o.id === orderId);
+            if (!order) return;
+            
+            // تعبئة بيانات الطلب
+            document.getElementById('detail-order-id').textContent = order.id;
+            document.getElementById('detail-order-date').textContent = order.date;
+            document.getElementById('detail-order-status').textContent = order.statusText;
+            document.getElementById('detail-order-total').textContent = order.total;
+            
+            // تعبئة المنتجات
+            const productsList = document.getElementById('detail-products-list');
+            productsList.innerHTML = '';
+            
+            order.items.forEach(item => {
+                const productItem = document.createElement('div');
+                productItem.className = 'order-item';
+                productItem.style.marginBottom = '1rem';
+                
+                productItem.innerHTML = `
+                    <div class="item-image">
+                        <img src="${item.image}" alt="${item.name}">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-price">${item.price} × ${item.quantity}</div>
+                    </div>
+                `;
+                
+                productsList.appendChild(productItem);
+            });
+            
+            // تعبئة معلومات التوصيل
+            const shippingInfo = document.getElementById('detail-shipping-info');
+            shippingInfo.innerHTML = `
+                <p><strong>العنوان:</strong> ${order.shipping.address}</p>
+                <p><strong>طريقة التوصيل:</strong> ${order.shipping.method}</p>
+                <p><strong>موعد التوصيل المتوقع:</strong> ${order.shipping.estimatedDelivery}</p>
+            `;
+            
+            // تعبئة معلومات الدفع
+            const paymentInfo = document.getElementById('detail-payment-info');
+            paymentInfo.innerHTML = `
+                <p><strong>طريقة الدفع:</strong> ${order.payment.method}</p>
+                <p><strong>رقم المرجع:</strong> ${order.payment.reference}</p>
+                <p><strong>حالة الدفع:</strong> ${order.payment.status}</p>
+            `;
+            
+            // تعبئة تتبع الطلب
+            const trackingSteps = document.getElementById('detail-tracking-steps');
+            trackingSteps.innerHTML = '';
+            
+            // شريط التتبع
+            const trackingBar = document.createElement('div');
+            trackingBar.className = 'tracking-bar';
+            trackingBar.style.width = `${(order.tracking.currentStep / 4) * 100}%`;
+            trackingSteps.appendChild(trackingBar);
+            
+            // خطوات التتبع
+            order.tracking.steps.forEach((step, index) => {
+                let stepClass = '';
+                if (index + 1 < order.tracking.currentStep) {
+                    stepClass = 'completed';
+                } else if (index + 1 === order.tracking.currentStep) {
+                    stepClass = 'active';
+                }
+                
+                const stepElement = document.createElement('div');
+                stepElement.className = `tracking-step ${stepClass}`;
+                
+                stepElement.innerHTML = `
+                    <div class="step-icon">
+                        <i class="fas fa-${index === 0 ? 'inbox' : index === 1 ? 'cogs' : index === 2 ? 'shipping-fast' : 'check'}"></i>
+                    </div>
+                    <div class="step-label">${step.label}</div>
+                    <div class="step-date">${step.date}</div>
+                `;
+                
+                trackingSteps.appendChild(stepElement);
+            });
+            
+            // فتح النافذة
+            const overlay = document.getElementById('order-detail-overlay');
+            overlay.classList.add('active');
+        }
+        
+        // إعادة طلب العناصر
+        function reorderItems(orderId) {
+            const order = ordersData.find(o => o.id === orderId);
+            if (!order) return;
+            
+            // تأثير النقر
+            const button = document.querySelector(`.btn-reorder[data-order="${orderId}"]`);
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإضافة...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                button.innerHTML = '<i class="fas fa-check"></i> تمت الإضافة';
+                
+                setTimeout(() => {
+                    button.innerHTML = '<i class="fas fa-redo"></i> إعادة الطلب';
+                    button.disabled = false;
+                }, 1500);
+                
+                // رسالة نجاح
+                const toast = document.createElement('div');
+                toast.style.cssText = `
+                    position: fixed;
+                    bottom: 20px;
+                    right: 20px;
+                    background: linear-gradient(135deg, var(--success-color), #06b48a);
+                    color: white;
+                    padding: 1rem 1.5rem;
+                    border-radius: 10px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                    transform: translateY(100px);
+                    opacity: 0;
+                    transition: all 0.3s ease;
+                `;
+                toast.innerHTML = `<i class="fas fa-check-circle"></i> تمت إضافة ${order.items.length} منتج إلى سلة التسوق!`;
+                document.body.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.style.transform = 'translateY(0)';
+                    toast.style.opacity = '1';
+                }, 10);
+                
+                setTimeout(() => {
+                    toast.style.transform = 'translateY(100px)';
+                    toast.style.opacity = '0';
+                    setTimeout(() => {
+                        document.body.removeChild(toast);
+                    }, 300);
+                }, 3000);
+            }, 1500);
+        }
+        
+        // إعداد زر بدء التسوق
+        function setupStartShoppingButton() {
+            document.getElementById('start-shopping-btn').addEventListener('click', function() {
+                // تأثير النقر
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 200);
+                
+                // في الإصدار الكامل، سيتم توجيه المستخدم إلى صفحة المنتجات
+                window.location.href = 'products.html';
+            });
+        }
+        
+        // إعداد إغلاق نافذة التفاصيل
+        function setupCloseDetail() {
+            const closeBtn = document.getElementById('close-detail');
+            const overlay = document.getElementById('order-detail-overlay');
+            
+            closeBtn.addEventListener('click', function() {
+                overlay.classList.remove('active');
+            });
+            
+            overlay.addEventListener('click', function(e) {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        $(document).ready(function() {
+            // إنشاء الفقاعات
+            createBubbles();
+            
+            // إنشاء الإحصائيات والطلبات
+            createStats();
+            createOrders();
+            
+            // إعداد المكونات التفاعلية
+            setupFilterTabs();
+            setupSearch();
+            setupActionButtons();
+            setupStartShoppingButton();
+            setupCloseDetail();
+            
+            // تأثيرات عند التمرير على البطاقات
+            $('.order-card, .stat-card').hover(
+                function() {
+                    $(this).css('z-index', '10');
+                },
+                function() {
+                    $(this).css('z-index', '1');
+                }
+            );
+            
+            // تأثير اهتزاز بطاقات الطلبات عند التمرير فوقها
+            $('.order-card').hover(
+                function() {
+                    $(this).css('animation', 'vibrate 0.3s ease');
+                },
+                function() {
+                    $(this).css('animation', '');
+                }
+            );
+            
+            // تأثيرات عند النقر على أزرار الإجراءات
+            $('.btn-action').click(function() {
+                $(this).css('animation', 'pulse 0.5s ease');
+                setTimeout(() => {
+                    $(this).css('animation', '');
+                }, 500);
+            });
+            
+            // إضافة أنيميشن خاصة
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes vibrate {
+                    0%, 100% { transform: translateY(-10px) rotateX(3deg); }
+                    25% { transform: translateY(-10px) rotateX(1deg) translateX(-2px); }
+                    75% { transform: translateY(-10px) rotateX(5deg) translateX(2px); }
+                }
+                
+                @keyframes pulse {
+                    0%, 100% { transform: scale(1); }
+                    50% { transform: scale(0.95); }
+                }
+                
+                .order-card, .stat-card {
+                    transition: transform 0.5s ease, box-shadow 0.5s ease;
+                }
+                
+                .order-item {
+                    transition: all 0.3s ease;
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // تأثيرات الروابط في التذييل
+            $('.footer-links a').hover(
+                function() {
+                    $(this).find('i').css('transform', 'rotate(20deg)');
+                },
+                function() {
+                    $(this).find('i').css('transform', 'rotate(0deg)');
+                }
+            );
+            
+            // تأثير حركة للعنوان الرئيسي
+            $('.page-title').hover(
+                function() {
+                    $(this).css('letter-spacing', '3px');
+                },
+                function() {
+                    $(this).css('letter-spacing', '0');
+                }
+            );
+        });
+    </script>
+</body>
+</html>

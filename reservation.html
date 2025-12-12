@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كاندي - تأكيد الحجز</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri&family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b8b;
+            --secondary-color: #ffd166;
+            --accent-color: #a663cc;
+            --dark-color: #6a0572;
+            --light-color: #fff9ec;
+            --text-color: #333333;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --success-color: #06d6a0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'El Messiri', sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* الفقاعات المتحركة في الخلفية */
+        .bubbles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 107, 139, 0.1);
+            animation: float 15s infinite ease-in-out;
+            box-shadow: 0 0 20px rgba(255, 107, 139, 0.2);
+        }
+        
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0) rotate(0deg) scale(1); 
+            }
+            33% { 
+                transform: translateY(-30px) rotate(120deg) scale(1.1); 
+            }
+            66% { 
+                transform: translateY(20px) rotate(240deg) scale(0.9); 
+            }
+        }
+        
+        /* شريط التنقل */
+        .booking-navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-brand {
+            font-family: 'Amiri', serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-brand span {
+            color: var(--primary-color);
+        }
+        
+        .nav-link {
+            color: var(--dark-color);
+            font-weight: 600;
+            margin: 0 0.8rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary-color);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        /* شريط تقدم الحجز */
+        .booking-progress {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 3rem;
+        }
+        
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 0;
+            width: 100%;
+            height: 4px;
+            background-color: #e0e0e0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        
+        .progress-bar {
+            position: absolute;
+            top: 50%;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+            transform: translateY(-50%);
+            z-index: 2;
+            transition: width 0.5s ease;
+            width: 66%; /* تمثل المرحلة الثالثة من أصل 4 */
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+            width: 25%;
+        }
+        
+        .step-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: white;
+            border: 4px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: #777;
+            margin-bottom: 0.8rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .step.active .step-icon {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 0 0 5px rgba(255, 107, 139, 0.2);
+        }
+        
+        .step.completed .step-icon {
+            border-color: var(--success-color);
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .step-label {
+            font-weight: 600;
+            color: #777;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active .step-label {
+            color: var(--primary-color);
+        }
+        
+        .step.completed .step-label {
+            color: var(--success-color);
+        }
+        
+        /* عنوان الصفحة */
+        .page-header {
+            text-align: center;
+            padding: 2rem 0 1rem;
+            position: relative;
+        }
+        
+        .page-title {
+            font-family: 'Amiri', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .page-title span {
+            color: var(--primary-color);
+        }
+        
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border-radius: 5px;
+        }
+        
+        .page-subtitle {
+            font-size: 1.3rem;
+            color: #666;
+            max-width: 800px;
+            margin: 1rem auto;
+            line-height: 1.6;
+        }
+        
+        /* حاوية المحتوى الرئيسية */
+        .booking-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 20px 5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2.5rem;
+        }
+        
+        /* قسم تفاصيل الطلب */
+        .order-details-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .order-card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .order-card:hover {
+            transform: translateY(-10px) rotateX(2deg);
+        }
+        
+        .order-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .section-title {
+            color: var(--dark-color);
+            font-size: 1.8rem;
+            margin-bottom: 1.8rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 3px solid var(--secondary-color);
+            display: inline-block;
+        }
+        
+        .order-item {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px dashed #eee;
+            transition: all 0.3s ease;
+            border-radius: 15px;
+        }
+        
+        .order-item:hover {
+            background-color: rgba(255, 209, 102, 0.1);
+            transform: translateX(-10px);
+        }
+        
+        .item-image {
+            width: 90px;
+            height: 90px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-left: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transform: rotate(-5deg);
+            transition: all 0.3s ease;
+        }
+        
+        .order-item:hover .item-image {
+            transform: rotate(0deg) scale(1.05);
+        }
+        
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .item-details {
+            flex-grow: 1;
+        }
+        
+        .item-name {
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.3rem;
+            font-size: 1.2rem;
+        }
+        
+        .item-price {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        
+        .item-quantity {
+            background-color: var(--light-color);
+            padding: 0.5rem 1.2rem;
+            border-radius: 25px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--light-color);
+            border: none;
+            color: var(--dark-color);
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quantity-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .order-summary {
+            background: linear-gradient(135deg, var(--light-color), #fff);
+            padding: 1.8rem;
+            border-radius: 20px;
+            margin-top: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .summary-total {
+            font-weight: 900;
+            font-size: 1.6rem;
+            color: var(--dark-color);
+            margin-top: 0.5rem;
+        }
+        
+        /* قسم معلومات الحجز */
+        .booking-info-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .booking-card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .booking-card:hover {
+            transform: translateY(-10px) rotateX(-2deg);
+        }
+        
+        .booking-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+        }
+        
+        .info-group {
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .info-label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 1.1rem;
+        }
+        
+        .info-value {
+            background-color: #f9f9f9;
+            padding: 1.2rem;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+        
+        .info-value.editable {
+            cursor: pointer;
+        }
+        
+        .info-value.editable:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(255, 107, 139, 0.05);
+        }
+        
+        /* خيارات التوصيل */
+        .delivery-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+        
+        .delivery-option {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .delivery-option:hover {
+            border-color: var(--primary-color);
+            transform: translateX(-5px);
+        }
+        
+        .delivery-option.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(255, 107, 139, 0.05);
+            box-shadow: 0 5px 15px rgba(255, 107, 139, 0.1);
+        }
+        
+        .option-radio {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            margin-left: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .delivery-option.selected .option-radio {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+        }
+        
+        .option-radio::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: white;
+            transform: scale(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .delivery-option.selected .option-radio::after {
+            transform: scale(1);
+        }
+        
+        .option-content {
+            flex-grow: 1;
+        }
+        
+        .option-title {
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.3rem;
+        }
+        
+        .option-description {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .option-price {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+        
+        /* حقل الوقت */
+        .time-selection {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .time-option {
+            padding: 1rem 1.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .time-option:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+        
+        .time-option.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(255, 107, 139, 0.1);
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        .time-label {
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+        
+        .time-value {
+            font-size: 1.1rem;
+        }
+        
+        /* أزرار الحجز */
+        .booking-buttons {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-confirm {
+            flex: 1;
+            padding: 1.3rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 15px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-width: 250px;
+        }
+        
+        .btn-confirm:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(166, 99, 204, 0.4);
+        }
+        
+        .btn-confirm:active {
+            transform: translateY(-4px);
+        }
+        
+        .btn-confirm .spinner {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+        
+        .btn-confirm.processing .spinner {
+            display: block;
+        }
+        
+        .btn-confirm.processing .btn-text {
+            display: none;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .btn-edit {
+            padding: 1.3rem 2.5rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 15px;
+            border: 2px solid var(--primary-color);
+            background: transparent;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-edit:hover {
+            background-color: rgba(255, 107, 139, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        /* تأكيد الحجز */
+        .confirmation-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .confirmation-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .confirmation-card {
+            background: white;
+            border-radius: 30px;
+            padding: 3.5rem;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.7);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .confirmation-overlay.active .confirmation-card {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        .confirmation-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, var(--success-color), #06b48a);
+        }
+        
+        .confirmation-icon {
+            font-size: 6rem;
+            color: var(--success-color);
+            margin-bottom: 1.5rem;
+            animation: bounce 1s ease infinite alternate;
+        }
+        
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-25px); }
+        }
+        
+        .confirmation-title {
+            color: var(--dark-color);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .confirmation-message {
+            color: #666;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+        }
+        
+        .order-number {
+            background: linear-gradient(135deg, var(--light-color), #fff);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        .order-number span {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+        
+        .confirmation-details {
+            background-color: rgba(255, 209, 102, 0.1);
+            padding: 1.8rem;
+            border-radius: 15px;
+            margin-bottom: 2.5rem;
+            text-align: right;
+        }
+        
+        .confirmation-details p {
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .confirmation-details span:first-child {
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        .btn-continue {
+            padding: 1.2rem 3.5rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 15px;
+            border: none;
+            background: linear-gradient(135deg, var(--success-color), #06b48a);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-continue:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(6, 214, 160, 0.4);
+        }
+        
+        /* حلويات متحركة */
+        .floating-candy {
+            position: fixed;
+            font-size: 2.5rem;
+            opacity: 0.7;
+            z-index: -1;
+            pointer-events: none;
+            animation: floatCandy 20s infinite linear;
+        }
+        
+        @keyframes floatCandy {
+            0% { 
+                transform: translate(0, 0) rotate(0deg); 
+            }
+            25% { 
+                transform: translate(100px, 100px) rotate(90deg); 
+            }
+            50% { 
+                transform: translate(0, 200px) rotate(180deg); 
+            }
+            75% { 
+                transform: translate(-100px, 100px) rotate(270deg); 
+            }
+            100% { 
+                transform: translate(0, 0) rotate(360deg); 
+            }
+        }
+        
+        /* تذييل الصفحة */
+        .footer {
+            background: linear-gradient(135deg, var(--dark-color), #4a036d);
+            color: white;
+            padding: 3rem 0 2rem;
+            margin-top: 5rem;
+            position: relative;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+        
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .footer-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary-color);
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .footer-links a:hover {
+            color: var(--secondary-color);
+            transform: translateX(-5px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* تصميم للهواتف */
+        @media (max-width: 768px) {
+            .booking-container {
+                flex-direction: column;
+            }
+            
+            .page-title {
+                font-size: 2.8rem;
+            }
+            
+            .page-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .order-card, .booking-card {
+                padding: 2rem;
+            }
+            
+            .progress-steps {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .step {
+                width: 50%;
+                margin-bottom: 2rem;
+            }
+            
+            .booking-buttons {
+                flex-direction: column;
+            }
+            
+            .btn-confirm, .btn-edit {
+                width: 100%;
+            }
+            
+            .confirmation-card {
+                padding: 2.5rem 1.5rem;
+            }
+            
+            .confirmation-title {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 2.2rem;
+            }
+            
+            .nav-brand {
+                font-size: 1.8rem;
+            }
+            
+            .order-card, .booking-card {
+                padding: 1.5rem;
+            }
+            
+            .order-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .item-image {
+                margin-left: 0;
+                margin-bottom: 1rem;
+            }
+            
+            .time-selection {
+                flex-direction: column;
+            }
+            
+            .time-option {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- الفقاعات المتحركة في الخلفية -->
+    <div class="bubbles" id="bubbles"></div>
+    
+    <!-- حلويات متحركة في الخلفية -->
+    <div class="floating-candy" style="top: 10%; left: 5%; animation-delay: 0s;">🍬</div>
+    <div class="floating-candy" style="top: 20%; left: 90%; animation-delay: 2s;">🍫</div>
+    <div class="floating-candy" style="top: 70%; left: 10%; animation-delay: 4s;">🍭</div>
+    <div class="floating-candy" style="top: 80%; left: 85%; animation-delay: 6s;">🍩</div>
+    <div class="floating-candy" style="top: 40%; left: 15%; animation-delay: 8s;">🧁</div>
+    
+    <!-- شريط التنقل -->
+    <nav class="booking-navbar">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="index.html" class="nav-brand">
+                    <i class="fas fa-candy-cane"></i>
+                    كن<span>دي</span>
+                </a>
+                
+                <div class="d-none d-md-flex">
+                    <a href="index.html" class="nav-link">الرئيسية</a>
+                    <a href="home.html" class="nav-link">القائمة</a>
+                    <a href="payment.html" class="nav-link">الدفع</a>
+                    <a href="contact.html" class="nav-link">اتصل بنا</a>
+                    <a href="#" class="nav-link active">الحجز</a>
+                </div>
+                
+                <div class="d-md-none">
+                    <button class="btn" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu">
+                        <i class="fas fa-bars fa-lg"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- قائمة الهاتف -->
+            <div class="collapse mt-3" id="mobileMenu">
+                <div class="d-flex flex-column">
+                    <a href="index.html" class="nav-link mb-2">الرئيسية</a>
+                    <a href="home.html" class="nav-link mb-2">القائمة</a>
+                    <a href="payment.html" class="nav-link mb-2">الدفع</a>
+                    <a href="contact.html" class="nav-link mb-2">اتصل بنا</a>
+                    <a href="#" class="nav-link active">الحجز</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- شريط تقدم الحجز -->
+    <div class="booking-progress">
+        <div class="progress-steps">
+            <div class="progress-bar" id="progress-bar"></div>
+            
+            <div class="step completed">
+                <div class="step-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="step-label">عربة التسوق</div>
+            </div>
+            
+            <div class="step completed">
+                <div class="step-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="step-label">تسجيل الدخول</div>
+            </div>
+            
+            <div class="step active">
+                <div class="step-icon">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                <div class="step-label">تأكيد الحجز</div>
+            </div>
+            
+            <div class="step">
+                <div class="step-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="step-label">اكتمال الطلب</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- عنوان الصفحة -->
+    <header class="page-header">
+        <h1 class="page-title">تأكيد <span>الحجز</span></h1>
+        <p class="page-subtitle">راجع طلبك وقم بتأكيد المعلومات قبل إتمام عملية الشراء. يمكنك تعديل أي معلومات قبل النهائي.</p>
+    </header>
+    
+    <!-- حاوية المحتوى الرئيسية -->
+    <div class="booking-container">
+        <!-- قسم تفاصيل الطلب -->
+        <section class="order-details-section">
+            <div class="order-card">
+                <h2 class="section-title"><i class="fas fa-box-open"></i> تفاصيل طلبك</h2>
+                
+                <div class="order-item">
+                    <div class="item-image">
+                        <img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="حلويات">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-name">مزيج الحلويات الشرقية الفاخر</div>
+                        <div class="item-price">45.00 ر.س</div>
+                    </div>
+                    <div class="item-quantity">
+                        <div class="quantity-control">
+                            <button class="quantity-btn decrease-btn" data-item="1">-</button>
+                            <span class="quantity-value">2</span>
+                            <button class="quantity-btn increase-btn" data-item="1">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-item">
+                    <div class="item-image">
+                        <img src="https://images.unsplash.com/photo-1559620192-032c64bc86af?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="كيك">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-name">كيك الشوكولاتة الفاخر</div>
+                        <div class="item-price">85.00 ر.س</div>
+                    </div>
+                    <div class="item-quantity">
+                        <div class="quantity-control">
+                            <button class="quantity-btn decrease-btn" data-item="2">-</button>
+                            <span class="quantity-value">1</span>
+                            <button class="quantity-btn increase-btn" data-item="2">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-item">
+                    <div class="item-image">
+                        <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" alt="دونات">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-name">علبة الدونات المتنوعة</div>
+                        <div class="item-price">65.00 ر.س</div>
+                    </div>
+                    <div class="item-quantity">
+                        <div class="quantity-control">
+                            <button class="quantity-btn decrease-btn" data-item="3">-</button>
+                            <span class="quantity-value">1</span>
+                            <button class="quantity-btn increase-btn" data-item="3">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-summary">
+                    <div class="summary-row">
+                        <span>المجموع الجزئي</span>
+                        <span>240.00 ر.س</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>رسوم التوصيل</span>
+                        <span id="delivery-fee">15.00 ر.س</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>الخصم</span>
+                        <span class="text-success">-10.00 ر.س</span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>المجموع الكلي</span>
+                        <span id="total-amount">245.00 ر.س</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- قسم معلومات الحجز -->
+        <section class="booking-info-section">
+            <div class="booking-card">
+                <h2 class="section-title"><i class="fas fa-clipboard-list"></i> معلومات الحجز</h2>
+                
+                <div class="info-group">
+                    <label class="info-label">الاسم الكامل</label>
+                    <div class="info-value editable" id="customer-name">
+                        أحمد محمد علي
+                    </div>
+                </div>
+                
+                <div class="info-group">
+                    <label class="info-label">رقم الهاتف</label>
+                    <div class="info-value editable" id="customer-phone">
+                        +966 50 123 4567
+                    </div>
+                </div>
+                
+                <div class="info-group">
+                    <label class="info-label">عنوان التوصيل</label>
+                    <div class="info-value editable" id="delivery-address">
+                        شارع الملك فهد، حي العليا، الرياض 12345
+                    </div>
+                </div>
+                
+                <div class="info-group">
+                    <label class="info-label">طريقة التوصيل</label>
+                    <div class="delivery-options">
+                        <div class="delivery-option selected" data-price="15">
+                            <div class="option-radio"></div>
+                            <div class="option-content">
+                                <div class="option-title">التوصيل السريع</div>
+                                <div class="option-description">توصيل خلال 60-90 دقيقة</div>
+                            </div>
+                            <div class="option-price">15.00 ر.س</div>
+                        </div>
+                        
+                        <div class="delivery-option" data-price="8">
+                            <div class="option-radio"></div>
+                            <div class="option-content">
+                                <div class="option-title">التوصيل العادي</div>
+                                <div class="option-description">توصيل خلال 2-3 ساعات</div>
+                            </div>
+                            <div class="option-price">8.00 ر.س</div>
+                        </div>
+                        
+                        <div class="delivery-option" data-price="0">
+                            <div class="option-radio"></div>
+                            <div class="option-content">
+                                <div class="option-title">الاستلام من المتجر</div>
+                                <div class="option-description">استلام الطلب من الفرع الرئيسي</div>
+                            </div>
+                            <div class="option-price">مجاناً</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-group">
+                    <label class="info-label">وقت التوصيل المفضل</label>
+                    <div class="time-selection">
+                        <div class="time-option selected" data-time="1">
+                            <div class="time-label">أقرب وقت</div>
+                            <div class="time-value">60-90 دقيقة</div>
+                        </div>
+                        
+                        <div class="time-option" data-time="2">
+                            <div class="time-label">المساء</div>
+                            <div class="time-value">6:00 - 9:00 م</div>
+                        </div>
+                        
+                        <div class="time-option" data-time="3">
+                            <div class="time-label">وقت محدد</div>
+                            <div class="time-value">أحدد وقتاً</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="booking-buttons">
+                    <button class="btn-edit" id="edit-btn">
+                        <i class="fas fa-edit"></i> تعديل المعلومات
+                    </button>
+                    <button class="btn-confirm" id="confirm-btn">
+                        <div class="spinner"></div>
+                        <span class="btn-text">
+                            <i class="fas fa-check-circle"></i> تأكيد الحجز
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- تأكيد الحجز -->
+    <div class="confirmation-overlay" id="confirmation-overlay">
+        <div class="confirmation-card">
+            <div class="confirmation-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2 class="confirmation-title">تم تأكيد حجزك!</h2>
+            <p class="confirmation-message">
+                شكراً لثقتك بمتجر كاندي. تم تأكيد طلبك بنجاح وسيتم تجهيزه في أقرب وقت ممكن.
+            </p>
+            
+            <div class="order-number">
+                رقم طلبك: <span id="order-number-display">#CND-2023-8562</span>
+            </div>
+            
+            <div class="confirmation-details">
+                <p>
+                    <span>المبلغ المدفوع:</span>
+                    <span id="final-amount">245.00 ر.س</span>
+                </p>
+                <p>
+                    <span>طريقة الدفع:</span>
+                    <span>بطاقة ائتمان</span>
+                </p>
+                <p>
+                    <span>طريقة التوصيل:</span>
+                    <span id="final-delivery">التوصيل السريع</span>
+                </p>
+                <p>
+                    <span>وقت التوصيل المتوقع:</span>
+                    <span id="final-time">60-90 دقيقة</span>
+                </p>
+                <p>
+                    <span>العنوان:</span>
+                    <span id="final-address">شارع الملك فهد، حي العليا، الرياض 12345</span>
+                </p>
+            </div>
+            
+            <button class="btn-continue" id="continue-btn">
+                <i class="fas fa-home"></i> العودة للصفحة الرئيسية
+            </button>
+        </div>
+    </div>
+    
+    <!-- تذييل الصفحة -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3 class="footer-title">كندي</h3>
+                <p>متجر كاندي للحلويات يقدم أجود أنواع الحلويات الشرقية والغربية بأيدٍ ماهرة وبأجود المكونات.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3 class="footer-title">روابط سريعة</h3>
+                <ul class="footer-links">
+                    <li><a href="index.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+                    <li><a href="home.html"><i class="fas fa-bars"></i> قائمة المنتجات</a></li>
+                    <li><a href="payment.html"><i class="fas fa-credit-card"></i> الدفع والتوصيل</a></li>
+                    <li><a href="contact.html"><i class="fas fa-phone"></i> اتصل بنا</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3 class="footer-title">تواصل معنا</h3>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="fas fa-phone"></i> +966 11 123 4567</a></li>
+                    <li><a href="#"><i class="fas fa-envelope"></i> info@candy-store.com</a></li>
+                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> الرياض، السعودية</a></li>
+                    <li><a href="#"><i class="fas fa-clock"></i> الأحد - الخميس: 9 ص - 10 م</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>جميع الحقوق محفوظة © 2023 - متجر كاندي للحلويات</p>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap JS و jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // إنشاء فقاعات متحركة عشوائية
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            const colors = [
+                'rgba(255, 107, 139, 0.1)',
+                'rgba(255, 209, 102, 0.1)',
+                'rgba(166, 99, 204, 0.1)',
+                'rgba(106, 5, 114, 0.1)'
+            ];
+            
+            for (let i = 0; i < 20; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                
+                const size = Math.random() * 60 + 20;
+                const colorIndex = Math.floor(Math.random() * colors.length);
+                
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.top = `${Math.random() * 100}%`;
+                bubble.style.background = colors[colorIndex];
+                bubble.style.animationDelay = `${Math.random() * 15}s`;
+                bubble.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+        
+        // تحديث المبلغ الإجمالي
+        function updateTotalAmount() {
+            const deliveryFeeElement = document.getElementById('delivery-fee');
+            const totalAmountElement = document.getElementById('total-amount');
+            
+            // الحصول على سعر التوصيل المحدد
+            const selectedDelivery = document.querySelector('.delivery-option.selected');
+            const deliveryPrice = selectedDelivery ? parseFloat(selectedDelivery.dataset.price) : 15;
+            
+            // تحديث رسوم التوصيل
+            deliveryFeeElement.textContent = deliveryPrice.toFixed(2) + ' ر.س';
+            
+            // حساب المجموع الكلي (المجموع الجزئي 240 - الخصم 10 + رسوم التوصيل)
+            const total = 240 - 10 + deliveryPrice;
+            
+            // تحديث المجموع الكلي
+            totalAmountElement.textContent = total.toFixed(2) + ' ر.س';
+            
+            // تحديث المبلغ في تأكيد الحجز
+            document.getElementById('final-amount').textContent = total.toFixed(2) + ' ر.س';
+            
+            return total;
+        }
+        
+        // إدارة اختيار طريقة التوصيل
+        function setupDeliveryOptions() {
+            const deliveryOptions = document.querySelectorAll('.delivery-option');
+            
+            deliveryOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // إلغاء تحديد جميع الخيارات
+                    deliveryOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // تحديد الخيار الحالي
+                    this.classList.add('selected');
+                    
+                    // تحديث المبلغ الإجمالي
+                    updateTotalAmount();
+                    
+                    // تحديث طريقة التوصيل في تأكيد الحجز
+                    const deliveryType = this.querySelector('.option-title').textContent;
+                    document.getElementById('final-delivery').textContent = deliveryType;
+                });
+            });
+        }
+        
+        // إدارة اختيار وقت التوصيل
+        function setupTimeOptions() {
+            const timeOptions = document.querySelectorAll('.time-option');
+            
+            timeOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // إلغاء تحديد جميع الخيارات
+                    timeOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // تحديد الخيار الحالي
+                    this.classList.add('selected');
+                    
+                    // تحديث وقت التوصيل في تأكيد الحجز
+                    const timeValue = this.querySelector('.time-value').textContent;
+                    document.getElementById('final-time').textContent = timeValue;
+                });
+            });
+        }
+        
+        // إدارة تعديل الكميات
+        function setupQuantityControls() {
+            const decreaseButtons = document.querySelectorAll('.decrease-btn');
+            const increaseButtons = document.querySelectorAll('.increase-btn');
+            
+            decreaseButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const itemId = this.dataset.item;
+                    const quantityElement = this.parentNode.querySelector('.quantity-value');
+                    let quantity = parseInt(quantityElement.textContent);
+                    
+                    if (quantity > 1) {
+                        quantity--;
+                        quantityElement.textContent = quantity;
+                        updateTotalAmount();
+                    }
+                });
+            });
+            
+            increaseButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const itemId = this.dataset.item;
+                    const quantityElement = this.parentNode.querySelector('.quantity-value');
+                    let quantity = parseInt(quantityElement.textContent);
+                    
+                    quantity++;
+                    quantityElement.textContent = quantity;
+                    updateTotalAmount();
+                });
+            });
+        }
+        
+        // إدارة النقر على الحقول القابلة للتعديل
+        function setupEditableFields() {
+            const editableFields = document.querySelectorAll('.info-value.editable');
+            
+            editableFields.forEach(field => {
+                field.addEventListener('click', function() {
+                    const currentValue = this.textContent.trim();
+                    const fieldId = this.id;
+                    
+                    // عرض نافذة لتعديل القيمة
+                    const newValue = prompt('يرجى إدخال القيمة الجديدة:', currentValue);
+                    
+                    if (newValue !== null && newValue.trim() !== '') {
+                        this.textContent = newValue.trim();
+                        
+                        // تحديث القيمة في تأكيد الحجز إذا كان الحقل ذو صلة
+                        if (fieldId === 'customer-name') {
+                            // لا يوجد حقل مقابل في التأكيد
+                        } else if (fieldId === 'customer-phone') {
+                            // لا يوجد حقل مقابل في التأكيد
+                        } else if (fieldId === 'delivery-address') {
+                            document.getElementById('final-address').textContent = newValue.trim();
+                        }
+                    }
+                });
+            });
+        }
+        
+        // محاكاة عملية تأكيد الحجز
+        function processBooking() {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve(true);
+                }, 2000);
+            });
+        }
+        
+        // إنشاء رقم طلب عشوائي
+        function generateOrderNumber() {
+            const prefix = 'CND';
+            const year = '2023';
+            const randomNum = Math.floor(Math.random() * 9000) + 1000;
+            return `#${prefix}-${year}-${randomNum}`;
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        $(document).ready(function() {
+            // إنشاء الفقاعات
+            createBubbles();
+            
+            // إعداد عناصر الصفحة
+            setupDeliveryOptions();
+            setupTimeOptions();
+            setupQuantityControls();
+            setupEditableFields();
+            
+            // تحديث المبلغ الإجمالي أول مرة
+            updateTotalAmount();
+            
+            // تحديث رقم الطلب في تأكيد الحجز
+            document.getElementById('order-number-display').textContent = generateOrderNumber();
+            
+            // زر تعديل المعلومات
+            document.getElementById('edit-btn').addEventListener('click', function() {
+                alert('سيتم توجيهك إلى صفحة تعديل المعلومات في الإصدار الكامل من التطبيق!');
+            });
+            
+            // زر تأكيد الحجز
+            document.getElementById('confirm-btn').addEventListener('click', async function() {
+                // عرض حالة المعالجة
+                const confirmBtn = document.getElementById('confirm-btn');
+                confirmBtn.classList.add('processing');
+                confirmBtn.disabled = true;
+                
+                try {
+                    // محاكاة عملية تأكيد الحجز
+                    const bookingSuccess = await processBooking();
+                    
+                    if (bookingSuccess) {
+                        // إخفاء زر التأكيد وإظهار تأكيد الحجز
+                        setTimeout(() => {
+                            confirmBtn.classList.remove('processing');
+                            confirmBtn.disabled = false;
+                            
+                            // عرض تأكيد الحجز
+                            document.getElementById('confirmation-overlay').classList.add('active');
+                            
+                            // تحديث شريط التقدم
+                            document.querySelectorAll('.step')[3].classList.add('completed');
+                            document.querySelectorAll('.step')[2].classList.remove('active');
+                            document.querySelectorAll('.step')[3].classList.add('active');
+                            document.getElementById('progress-bar').style.width = '100%';
+                        }, 500);
+                    }
+                } catch (error) {
+                    alert('حدث خطأ أثناء تأكيد الحجز. يرجى المحاولة مرة أخرى.');
+                    confirmBtn.classList.remove('processing');
+                    confirmBtn.disabled = false;
+                }
+            });
+            
+            // زر متابعة بعد التأكيد
+            document.getElementById('continue-btn').addEventListener('click', function() {
+                // يمكن تغيير الرابط حسب الحاجة
+                window.location.href = 'index.html';
+            });
+            
+            // تأثير اهتزاز عناصر الطلب عند التمرير فوقها
+            $('.order-item').hover(
+                function() {
+                    $(this).css('animation', 'vibrate 0.3s ease');
+                },
+                function() {
+                    $(this).css('animation', '');
+                }
+            );
+            
+            // تأثير اهتزاز أزرار الكميات عند التمرير فوقها
+            $('.quantity-btn').hover(
+                function() {
+                    $(this).css('animation', 'pulse 0.5s ease');
+                },
+                function() {
+                    $(this).css('animation', '');
+                }
+            );
+            
+            // تأثيرات عند النقر على خيارات التوصيل
+            $('.delivery-option').click(function() {
+                $(this).css('animation', 'bounceIn 0.5s ease');
+                setTimeout(() => {
+                    $(this).css('animation', '');
+                }, 500);
+            });
+            
+            // إضافة أنيميشن خاصة
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes vibrate {
+                    0%, 100% { transform: translateX(0); }
+                    25% { transform: translateX(-5px); }
+                    75% { transform: translateX(5px); }
+                }
+                
+                @keyframes pulse {
+                    0%, 100% { transform: scale(1); }
+                    50% { transform: scale(1.2); }
+                }
+                
+                @keyframes bounceIn {
+                    0% { transform: scale(0.9); opacity: 0.7; }
+                    50% { transform: scale(1.05); }
+                    100% { transform: scale(1); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // تأثيرات الروابط في التذييل
+            $('.footer-links a').hover(
+                function() {
+                    $(this).find('i').css('transform', 'rotate(20deg)');
+                },
+                function() {
+                    $(this).find('i').css('transform', 'rotate(0deg)');
+                }
+            );
+            
+            // تأثير حركة للعنوان الرئيسي
+            $('.page-title').hover(
+                function() {
+                    $(this).css('letter-spacing', '3px');
+                },
+                function() {
+                    $(this).css('letter-spacing', '0');
+                }
+            );
+        });
+    </script>
+</body>
+</html>

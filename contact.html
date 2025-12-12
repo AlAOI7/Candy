@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كاندي - اتصل بنا</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri&family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b8b;
+            --secondary-color: #ffd166;
+            --accent-color: #a663cc;
+            --dark-color: #6a0572;
+            --light-color: #fff9ec;
+            --text-color: #333333;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --success-color: #06d6a0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'El Messiri', sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* الفقاعات المتحركة في الخلفية */
+        .bubbles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 107, 139, 0.1);
+            animation: float 15s infinite ease-in-out;
+            box-shadow: 0 0 20px rgba(255, 107, 139, 0.2);
+        }
+        
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0) rotate(0deg) scale(1); 
+            }
+            33% { 
+                transform: translateY(-30px) rotate(120deg) scale(1.1); 
+            }
+            66% { 
+                transform: translateY(20px) rotate(240deg) scale(0.9); 
+            }
+        }
+        
+        /* شريط التنقل */
+        .contact-navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-brand {
+            font-family: 'Amiri', serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-brand span {
+            color: var(--primary-color);
+        }
+        
+        .nav-link {
+            color: var(--dark-color);
+            font-weight: 600;
+            margin: 0 0.8rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary-color);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        /* عنوان الصفحة */
+        .page-header {
+            text-align: center;
+            padding: 4rem 0 2rem;
+            position: relative;
+        }
+        
+        .page-title {
+            font-family: 'Amiri', serif;
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .page-title span {
+            color: var(--primary-color);
+        }
+        
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border-radius: 5px;
+        }
+        
+        .page-subtitle {
+            font-size: 1.5rem;
+            color: #666;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        /* حاوية المحتوى الرئيسية */
+        .contact-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 20px 5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3rem;
+        }
+        
+        /* قسم نموذج الاتصال */
+        .contact-form-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .form-card:hover {
+            transform: translateY(-10px) rotateX(2deg);
+        }
+        
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .section-title {
+            color: var(--dark-color);
+            font-size: 1.8rem;
+            margin-bottom: 1.8rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 3px solid var(--secondary-color);
+            display: inline-block;
+        }
+        
+        .form-group {
+            margin-bottom: 1.8rem;
+            position: relative;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            transition: all 0.3s ease;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 1.2rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: #f9f9f9;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 107, 139, 0.2);
+            background-color: white;
+        }
+        
+        .form-control.valid {
+            border-color: var(--success-color);
+        }
+        
+        .form-control.invalid {
+            border-color: #ff4757;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus + .input-icon {
+            color: var(--primary-color);
+        }
+        
+        .input-focus-line {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            transition: width 0.5s ease;
+        }
+        
+        .form-control:focus ~ .input-focus-line {
+            width: 100%;
+        }
+        
+        .btn-submit {
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 15px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(166, 99, 204, 0.4);
+        }
+        
+        .btn-submit:active {
+            transform: translateY(-2px);
+        }
+        
+        .btn-submit .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+        
+        .btn-submit.processing .spinner {
+            display: block;
+        }
+        
+        .btn-submit.processing .btn-text {
+            display: none;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* قسم معلومات الاتصال */
+        .contact-info-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .info-card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-10px) rotateX(-2deg);
+        }
+        
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 15px;
+            background-color: rgba(255, 209, 102, 0.1);
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        
+        .info-item:hover {
+            transform: translateX(-10px) rotateY(5deg);
+            background-color: rgba(255, 107, 139, 0.1);
+        }
+        
+        .info-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 1.5rem;
+            flex-shrink: 0;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: 0 8px 20px rgba(166, 99, 204, 0.3);
+        }
+        
+        .info-content {
+            flex-grow: 1;
+        }
+        
+        .info-title {
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+        
+        .info-detail {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 2.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .social-link {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .social-link:hover {
+            transform: translateY(-10px) scale(1.1);
+        }
+        
+        .social-link.facebook {
+            background: linear-gradient(135deg, #1877f2, #0d5cb6);
+        }
+        
+        .social-link.twitter {
+            background: linear-gradient(135deg, #1da1f2, #0c85d0);
+        }
+        
+        .social-link.instagram {
+            background: linear-gradient(135deg, #e4405f, #c13584);
+        }
+        
+        .social-link.whatsapp {
+            background: linear-gradient(135deg, #25d366, #128c7e);
+        }
+        
+        /* خريطة ثلاثية الأبعاد */
+        .map-container {
+            width: 100%;
+            margin-top: 3rem;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            height: 400px;
+            position: relative;
+        }
+        
+        .map-container:hover {
+            transform: translateY(-10px) rotateX(3deg);
+        }
+        
+        .map-3d {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #4a00e0, #8e2de2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .map-pin {
+            position: absolute;
+            top: 50%;
+            right: 50%;
+            transform: translate(50%, -100%);
+            font-size: 3rem;
+            color: var(--primary-color);
+            animation: bounce 2s infinite alternate;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+        }
+        
+        .map-pin::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            right: 50%;
+            transform: translateX(50%);
+            width: 4px;
+            height: 80px;
+            background-color: var(--primary-color);
+            border-radius: 2px;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { 
+                transform: translate(50%, -100%); 
+            }
+            50% { 
+                transform: translate(50%, -110%); 
+            }
+        }
+        
+        .map-overlay {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 100%;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            transform: translateY(100%);
+            transition: transform 0.5s ease;
+        }
+        
+        .map-container:hover .map-overlay {
+            transform: translateY(0);
+        }
+        
+        .map-title {
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .map-address {
+            color: #666;
+        }
+        
+        /* نافذة تأكيد الإرسال */
+        .confirmation-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .confirmation-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .confirmation-card {
+            background: white;
+            border-radius: 25px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.7);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .confirmation-overlay.active .confirmation-card {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        .confirmation-icon {
+            font-size: 5rem;
+            color: var(--success-color);
+            margin-bottom: 1.5rem;
+            animation: bounce 1s ease infinite alternate;
+        }
+        
+        .confirmation-title {
+            color: var(--dark-color);
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .confirmation-message {
+            color: #666;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+        
+        .btn-close-confirm {
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 15px;
+            border: none;
+            background: linear-gradient(135deg, var(--success-color), #06b48a);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-close-confirm:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(6, 214, 160, 0.4);
+        }
+        
+        /* حلويات متحركة */
+        .floating-candy {
+            position: fixed;
+            font-size: 2.5rem;
+            opacity: 0.7;
+            z-index: -1;
+            pointer-events: none;
+            animation: floatCandy 20s infinite linear;
+        }
+        
+        @keyframes floatCandy {
+            0% { 
+                transform: translate(0, 0) rotate(0deg); 
+            }
+            25% { 
+                transform: translate(100px, 100px) rotate(90deg); 
+            }
+            50% { 
+                transform: translate(0, 200px) rotate(180deg); 
+            }
+            75% { 
+                transform: translate(-100px, 100px) rotate(270deg); 
+            }
+            100% { 
+                transform: translate(0, 0) rotate(360deg); 
+            }
+        }
+        
+        /* تذييل الصفحة */
+        .footer {
+            background: linear-gradient(135deg, var(--dark-color), #4a036d);
+            color: white;
+            padding: 3rem 0 2rem;
+            margin-top: 5rem;
+            position: relative;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+        
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .footer-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary-color);
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .footer-links a:hover {
+            color: var(--secondary-color);
+            transform: translateX(-5px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* تصميم للهواتف */
+        @media (max-width: 768px) {
+            .contact-container {
+                flex-direction: column;
+            }
+            
+            .page-title {
+                font-size: 3rem;
+            }
+            
+            .page-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .form-card, .info-card {
+                padding: 2rem;
+            }
+            
+            .info-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .info-icon {
+                margin-left: 0;
+                margin-bottom: 1rem;
+            }
+            
+            .map-container {
+                height: 300px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 2.5rem;
+            }
+            
+            .nav-brand {
+                font-size: 1.8rem;
+            }
+            
+            .form-card, .info-card {
+                padding: 1.5rem;
+            }
+            
+            .info-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+            
+            .social-link {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- الفقاعات المتحركة في الخلفية -->
+    <div class="bubbles" id="bubbles"></div>
+    
+    <!-- حلويات متحركة في الخلفية -->
+    <div class="floating-candy" style="top: 10%; left: 5%; animation-delay: 0s;">🍬</div>
+    <div class="floating-candy" style="top: 20%; left: 90%; animation-delay: 2s;">🍫</div>
+    <div class="floating-candy" style="top: 70%; left: 10%; animation-delay: 4s;">🍭</div>
+    <div class="floating-candy" style="top: 80%; left: 85%; animation-delay: 6s;">🍩</div>
+    <div class="floating-candy" style="top: 40%; left: 15%; animation-delay: 8s;">🧁</div>
+    
+    <!-- شريط التنقل -->
+    <nav class="contact-navbar">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="index.html" class="nav-brand">
+                    <i class="fas fa-candy-cane"></i>
+                    كن<span>دي</span>
+                </a>
+                
+                <div class="d-none d-md-flex">
+                    <a href="index.html" class="nav-link">الرئيسية</a>
+                    <a href="home.html" class="nav-link">القائمة</a>
+                    <a href="payment.html" class="nav-link">الدفع</a>
+                    <a href="#" class="nav-link active">اتصل بنا</a>
+                </div>
+                
+                <div class="d-md-none">
+                    <button class="btn" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu">
+                        <i class="fas fa-bars fa-lg"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- قائمة الهاتف -->
+            <div class="collapse mt-3" id="mobileMenu">
+                <div class="d-flex flex-column">
+                    <a href="index.html" class="nav-link mb-2">الرئيسية</a>
+                    <a href="home.html" class="nav-link mb-2">القائمة</a>
+                    <a href="payment.html" class="nav-link mb-2">الدفع</a>
+                    <a href="#" class="nav-link active">اتصل بنا</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- عنوان الصفحة -->
+    <header class="page-header">
+        <h1 class="page-title">ات<span>صل</span> بنا</h1>
+        <p class="page-subtitle">نحن هنا لمساعدتك! تواصل معنا لأي استفسار أو ملاحظة. فريقنا مستعد للرد عليك في أقرب وقت ممكن.</p>
+    </header>
+    
+    <!-- حاوية المحتوى الرئيسية -->
+    <div class="contact-container">
+        <!-- قسم نموذج الاتصال -->
+        <section class="contact-form-section">
+            <div class="form-card">
+                <h2 class="section-title"><i class="fas fa-envelope"></i> أرسل رسالة</h2>
+                
+                <form id="contact-form">
+                    <div class="form-group">
+                        <label for="name" class="form-label">الاسم الكامل</label>
+                        <input type="text" id="name" class="form-control" placeholder="أدخل اسمك الكامل" required>
+                        <i class="fas fa-user input-icon"></i>
+                        <div class="input-focus-line"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email" class="form-label">البريد الإلكتروني</label>
+                        <input type="email" id="email" class="form-control" placeholder="example@email.com" required>
+                        <i class="fas fa-envelope input-icon"></i>
+                        <div class="input-focus-line"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subject" class="form-label">الموضوع</label>
+                        <input type="text" id="subject" class="form-control" placeholder="موضوع رسالتك" required>
+                        <i class="fas fa-tag input-icon"></i>
+                        <div class="input-focus-line"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message" class="form-label">الرسالة</label>
+                        <textarea id="message" class="form-control" rows="5" placeholder="اكتب رسالتك هنا..." required></textarea>
+                        <div class="input-focus-line"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit" id="submit-btn">
+                        <div class="spinner"></div>
+                        <span class="btn-text">
+                            <i class="fas fa-paper-plane"></i> إرسال الرسالة
+                        </span>
+                    </button>
+                </form>
+            </div>
+        </section>
+        
+        <!-- قسم معلومات الاتصال -->
+        <section class="contact-info-section">
+            <div class="info-card">
+                <h2 class="section-title"><i class="fas fa-address-card"></i> معلومات الاتصال</h2>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="info-content">
+                        <h3 class="info-title">العنوان</h3>
+                        <p class="info-detail">شارع الحلويات، حي المراكز التجارية، الرياض 12345، المملكة العربية السعودية</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="info-content">
+                        <h3 class="info-title">الهاتف</h3>
+                        <p class="info-detail">+966 11 123 4567<br>الخط الساخن: 800 123 4567</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="info-content">
+                        <h3 class="info-title">البريد الإلكتروني</h3>
+                        <p class="info-detail">info@candy-store.com<br>support@candy-store.com</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="info-content">
+                        <h3 class="info-title">ساعات العمل</h3>
+                        <p class="info-detail">الأحد - الخميس: 9 صباحاً - 10 مساءً<br>الجمعة - السبت: 2 ظهراً - 12 منتصف الليل</p>
+                    </div>
+                </div>
+                
+                <div class="social-links">
+                    <a href="#" class="social-link facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="social-link twitter">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="social-link instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="social-link whatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- خريطة ثلاثية الأبعاد -->
+    <div class="container">
+        <div class="map-container">
+            <div class="map-3d">
+                <div class="map-pin">
+                    <i class="fas fa-map-pin"></i>
+                </div>
+                <div class="map-overlay">
+                    <h3 class="map-title">موقع متجر كاندي الرئيسي</h3>
+                    <p class="map-address">شارع الحلويات، حي المراكز التجارية، الرياض، المملكة العربية السعودية</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة تأكيد الإرسال -->
+    <div class="confirmation-overlay" id="confirmation-overlay">
+        <div class="confirmation-card">
+            <div class="confirmation-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2 class="confirmation-title">تم الإرسال بنجاح!</h2>
+            <p class="confirmation-message">
+                شكراً لك على تواصلك معنا. لقد استلمنا رسالتك وسنرد عليك في أقرب وقت ممكن.
+            </p>
+            
+            <button class="btn-close-confirm" id="close-confirm-btn">
+                <i class="fas fa-check"></i> حسناً
+            </button>
+        </div>
+    </div>
+    
+    <!-- تذييل الصفحة -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3 class="footer-title">كندي</h3>
+                <p>متجر كاندي للحلويات يقدم أجود أنواع الحلويات الشرقية والغربية بأيدٍ ماهرة وبأجود المكونات.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3 class="footer-title">روابط سريعة</h3>
+                <ul class="footer-links">
+                    <li><a href="index.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+                    <li><a href="home.html"><i class="fas fa-bars"></i> قائمة المنتجات</a></li>
+                    <li><a href="payment.html"><i class="fas fa-credit-card"></i> الدفع والتوصيل</a></li>
+                    <li><a href="#"><i class="fas fa-info-circle"></i> عن المتجر</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3 class="footer-title">تواصل معنا</h3>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="fas fa-phone"></i> +966 11 123 4567</a></li>
+                    <li><a href="#"><i class="fas fa-envelope"></i> info@candy-store.com</a></li>
+                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> الرياض، السعودية</a></li>
+                    <li><a href="#"><i class="fas fa-clock"></i> الأحد - الخميس: 9 ص - 10 م</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>جميع الحقوق محفوظة © 2023 - متجر كاندي للحلويات</p>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap JS و jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // إنشاء فقاعات متحركة عشوائية
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            const colors = [
+                'rgba(255, 107, 139, 0.1)',
+                'rgba(255, 209, 102, 0.1)',
+                'rgba(166, 99, 204, 0.1)',
+                'rgba(106, 5, 114, 0.1)'
+            ];
+            
+            for (let i = 0; i < 20; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                
+                const size = Math.random() * 60 + 20;
+                const colorIndex = Math.floor(Math.random() * colors.length);
+                
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.top = `${Math.random() * 100}%`;
+                bubble.style.background = colors[colorIndex];
+                bubble.style.animationDelay = `${Math.random() * 15}s`;
+                bubble.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+        
+        // التحقق من صحة النموذج
+        function validateForm() {
+            const name = document.getElementById('name');
+            const email = document.getElementById('email');
+            const subject = document.getElementById('subject');
+            const message = document.getElementById('message');
+            
+            let isValid = true;
+            
+            // إعادة تعيين جميع الحقول
+            [name, email, subject, message].forEach(input => {
+                input.classList.remove('invalid', 'valid');
+            });
+            
+            // التحقق من الاسم
+            if (!name.value.trim()) {
+                name.classList.add('invalid');
+                isValid = false;
+            } else {
+                name.classList.add('valid');
+            }
+            
+            // التحقق من البريد الإلكتروني
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value)) {
+                email.classList.add('invalid');
+                isValid = false;
+            } else {
+                email.classList.add('valid');
+            }
+            
+            // التحقق من الموضوع
+            if (!subject.value.trim()) {
+                subject.classList.add('invalid');
+                isValid = false;
+            } else {
+                subject.classList.add('valid');
+            }
+            
+            // التحقق من الرسالة
+            if (!message.value.trim() || message.value.length < 10) {
+                message.classList.add('invalid');
+                isValid = false;
+            } else {
+                message.classList.add('valid');
+            }
+            
+            return isValid;
+        }
+        
+        // محاكاة عملية إرسال الرسالة
+        function sendMessage() {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve(true);
+                }, 2000);
+            });
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        $(document).ready(function() {
+            // إنشاء الفقاعات
+            createBubbles();
+            
+            // إرسال النموذج
+            document.getElementById('contact-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                if (!validateForm()) {
+                    return;
+                }
+                
+                // عرض حالة المعالجة
+                const submitBtn = document.getElementById('submit-btn');
+                submitBtn.classList.add('processing');
+                submitBtn.disabled = true;
+                
+                try {
+                    // محاكاة عملية الإرسال
+                    const sendSuccess = await sendMessage();
+                    
+                    if (sendSuccess) {
+                        // إخفاء زر الإرسال وإظهار تأكيد الإرسال
+                        setTimeout(() => {
+                            submitBtn.classList.remove('processing');
+                            submitBtn.disabled = false;
+                            
+                            // عرض تأكيد الإرسال
+                            document.getElementById('confirmation-overlay').classList.add('active');
+                            
+                            // إعادة تعيين النموذج
+                            document.getElementById('contact-form').reset();
+                            
+                            // إزالة فئات الصحة من الحقول
+                            document.querySelectorAll('.form-control').forEach(input => {
+                                input.classList.remove('valid');
+                            });
+                        }, 500);
+                    }
+                } catch (error) {
+                    alert('حدث خطأ أثناء إرسال الرسالة. يرجى المحاولة مرة أخرى.');
+                    submitBtn.classList.remove('processing');
+                    submitBtn.disabled = false;
+                }
+            });
+            
+            // زر إغلاق تأكيد الإرسال
+            document.getElementById('close-confirm-btn').addEventListener('click', function() {
+                document.getElementById('confirmation-overlay').classList.remove('active');
+            });
+            
+            // تأثيرات عند التركيز على الحقول
+            $('.form-control').focus(function() {
+                $(this).parent().find('.input-focus-line').css('width', '100%');
+            }).blur(function() {
+                $(this).parent().find('.input-focus-line').css('width', '0%');
+            });
+            
+            // تأثير اهتزاز عناصر المعلومات عند التمرير فوقها
+            $('.info-item').hover(
+                function() {
+                    $(this).css('animation', 'vibrate 0.3s ease');
+                },
+                function() {
+                    $(this).css('animation', '');
+                }
+            );
+            
+            // تأثير اهتزاز الروابط الاجتماعية عند التمرير فوقها
+            $('.social-link').hover(
+                function() {
+                    $(this).css('animation', 'shake 0.5s ease');
+                },
+                function() {
+                    $(this).css('animation', '');
+                }
+            );
+            
+            // إضافة أنيميشن الاهتزاز
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes vibrate {
+                    0%, 100% { transform: translateX(0) rotateY(0deg); }
+                    25% { transform: translateX(-3px) rotateY(2deg); }
+                    75% { transform: translateX(3px) rotateY(-2deg); }
+                }
+                
+                @keyframes shake {
+                    0%, 100% { transform: translateY(0) scale(1.1); }
+                    25% { transform: translateY(-5px) rotate(-5deg) scale(1.1); }
+                    75% { transform: translateY(5px) rotate(5deg) scale(1.1); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // تفاعل الخريطة عند النقر
+            $('.map-3d').click(function() {
+                $(this).toggleClass('zoomed');
+                if ($(this).hasClass('zoomed')) {
+                    $(this).css('transform', 'scale(1.1)');
+                } else {
+                    $(this).css('transform', 'scale(1)');
+                }
+            });
+            
+            // تأثيرات الروابط في التذييل
+            $('.footer-links a').hover(
+                function() {
+                    $(this).find('i').css('transform', 'rotate(20deg)');
+                },
+                function() {
+                    $(this).find('i').css('transform', 'rotate(0deg)');
+                }
+            );
+            
+            // تأثير حركة للعنوان الرئيسي
+            $('.page-title').hover(
+                function() {
+                    $(this).css('letter-spacing', '5px');
+                },
+                function() {
+                    $(this).css('letter-spacing', '0');
+                }
+            );
+        });
+    </script>
+</body>
+</html>

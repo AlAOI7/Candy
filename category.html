@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كاندي - الفئات والمنتجات</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Swiper JS (للمعرض) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri&family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b8b;
+            --secondary-color: #ffd166;
+            --accent-color: #a663cc;
+            --dark-color: #6a0572;
+            --light-color: #fff9ec;
+            --text-color: #333333;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'El Messiri', sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 80px; /* مساحة لشريط التبويب السفلي */
+        }
+        
+        /* الهيدر */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--dark-color));
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header .logo {
+            font-family: 'Amiri', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin: 0;
+        }
+        
+        .header .logo span {
+            color: var(--secondary-color);
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .search-box {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 30px;
+            padding: 8px 20px;
+            width: 70%;
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-box input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            padding: 5px 10px;
+            outline: none;
+        }
+        
+        .search-box i {
+            color: var(--primary-color);
+        }
+        
+        .cart-icon {
+            position: relative;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* شريط التبويب السفلي (تاب بار) */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #eee;
+        }
+        
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #777;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            flex: 1;
+            padding: 8px 5px;
+        }
+        
+        .tab-item.active {
+            color: var(--primary-color);
+        }
+        
+        .tab-item i {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+        
+        .tab-item:hover {
+            color: var(--primary-color);
+            transform: translateY(-3px);
+        }
+        
+        /* قسم الفئات */
+        .categories-section {
+            padding: 30px 0;
+        }
+        
+        .categories-tabs {
+            display: flex;
+            overflow-x: auto;
+            padding: 10px 0;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+        
+        .category-tab {
+            padding: 12px 25px;
+            background-color: white;
+            border-radius: 30px;
+            border: 2px solid #eee;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .category-tab.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .category-tab:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .category-tab i {
+            font-size: 1.2rem;
+        }
+        
+        /* قسم المنتجات */
+        .products-section {
+            padding: 20px 0 40px;
+        }
+        
+        .products-title {
+            color: var(--dark-color);
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .product-card {
+            background-color: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            height: 100%;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .product-img {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .product-card:hover .product-img img {
+            transform: scale(1.1);
+        }
+        
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .product-content {
+            padding: 20px;
+        }
+        
+        .product-title {
+            color: var(--dark-color);
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .product-title:hover {
+            color: var(--primary-color);
+        }
+        
+        .product-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .product-price {
+            color: var(--primary-color);
+            font-weight: 900;
+            font-size: 1.5rem;
+        }
+        
+        .old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+        
+        .product-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .btn-view-details {
+            background-color: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-view-details:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-quick-view {
+            background-color: var(--secondary-color);
+            border: none;
+            color: var(--text-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .btn-quick-view:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        /* النافذة المنبثقة للمنتج */
+        .product-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalFadeIn 0.3s ease;
+        }
+        
+        @keyframes modalFadeIn {
+            0% { transform: translateY(-50px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            color: var(--dark-color);
+            font-weight: 900;
+            margin: 0;
+        }
+        
+        .close-modal {
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--primary-color);
+            line-height: 1;
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        .modal-product-images {
+            margin-bottom: 30px;
+        }
+        
+        .main-product-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .product-thumbnails {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .product-thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .product-thumbnail:hover, .product-thumbnail.active {
+            border-color: var(--primary-color);
+        }
+        
+        .modal-product-price {
+            color: var(--primary-color);
+            font-weight: 900;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+        
+        .modal-product-description {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+        
+        .modal-product-details {
+            background-color: rgba(255, 107, 139, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .modal-product-details h5 {
+            color: var(--dark-color);
+            margin-bottom: 15px;
+        }
+        
+        .modal-product-details ul {
+            padding-right: 20px;
+            color: #666;
+        }
+        
+        .modal-product-details li {
+            margin-bottom: 8px;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn-add-to-cart {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            flex: 1;
+            transition: all 0.3s;
+        }
+        
+        .btn-add-to-cart:hover {
+            background-color: var(--dark-color);
+            transform: translateY(-3px);
+        }
+        
+        .btn-view-full {
+            background-color: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-view-full:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        /* الفوتر */
+        .footer {
+            background: linear-gradient(135deg, var(--dark-color), #4a0366);
+            color: white;
+            padding: 60px 0 30px;
+            margin-top: 60px;
+        }
+        
+        .footer-logo {
+            font-family: 'Amiri', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+        
+        .footer-logo span {
+            color: var(--secondary-color);
+        }
+        
+        .footer-links h5 {
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        .footer-links ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-links a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: var(--secondary-color);
+            padding-right: 5px;
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+        
+        .social-icon:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        /* تصميم للهواتف */
+        @media (max-width: 768px) {
+            .header .logo {
+                font-size: 2rem;
+            }
+            
+            .header-controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+            }
+            
+            .modal-content {
+                max-height: 95vh;
+            }
+            
+            .modal-body {
+                padding: 20px;
+            }
+            
+            .main-product-image {
+                height: 200px;
+            }
+            
+            .product-thumbnail {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+            }
+            
+            .tab-item span {
+                font-size: 0.7rem;
+            }
+            
+            .tab-item i {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header .logo {
+                font-size: 1.8rem;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .category-tab {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- الهيدر -->
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">كن<span>دي</span></h1>
+            <p class="mb-2">استمتع بأشهى الحلويات المختارة بعناية</p>
+            
+            <div class="header-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="ابحث عن الحلويات المفضلة لديك...">
+                </div>
+                <a href="#" class="cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count">3</span>
+                </a>
+            </div>
+        </div>
+    </header>
+    
+    <!-- قسم الفئات -->
+    <section class="categories-section">
+        <div class="container">
+            <h2 class="products-title">فئات الحلويات</h2>
+            
+            <div class="categories-tabs">
+                <div class="category-tab active" data-category="all">
+                    <i class="fas fa-star"></i> الكل
+                </div>
+                <div class="category-tab" data-category="chocolate">
+                    <i class="fas fa-candy-cane"></i> شوكولاتة
+                </div>
+                <div class="category-tab" data-category="eastern">
+                    <i class="fas fa-moon"></i> حلويات شرقية
+                </div>
+                <div class="category-tab" data-category="western">
+                    <i class="fas fa-birthday-cake"></i> حلويات غربية
+                </div>
+                <div class="category-tab" data-category="cakes">
+                    <i class="fas fa-cookie-bite"></i> كيك ومعجنات
+                </div>
+                <div class="category-tab" data-category="healthy">
+                    <i class="fas fa-leaf"></i> حلويات صحية
+                </div>
+                <div class="category-tab" data-category="gifts">
+                    <i class="fas fa-gift"></i> هدايا وتغليف
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- قسم المنتجات -->
+    <section class="products-section">
+        <div class="container">
+            <h3 class="products-title" id="current-category-title">جميع المنتجات</h3>
+            
+            <div class="products-grid" id="products-container">
+                <!-- سيتم تعبئتها بواسطة JavaScript -->
+            </div>
+        </div>
+    </section>
+    
+    <!-- النافذة المنبثقة للمنتج -->
+    <div id="productModal" class="product-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalProductTitle">اسم المنتج</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="modal-product-images">
+                    <img id="modalMainImage" src="" alt="صورة المنتج" class="main-product-image">
+                    <div class="product-thumbnails" id="productThumbnails">
+                        <!-- سيتم تعبئتها بواسطة JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="modal-product-price" id="modalProductPrice">0 ر.س</div>
+                
+                <div class="modal-product-description" id="modalProductDescription">
+                    وصف المنتج سيظهر هنا
+                </div>
+                
+                <div class="modal-product-details">
+                    <h5>تفاصيل المنتج:</h5>
+                    <ul id="modalProductDetails">
+                        <!-- سيتم تعبئتها بواسطة JavaScript -->
+                    </ul>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn-add-to-cart" id="modalAddToCart">
+                        <i class="fas fa-cart-plus me-2"></i>أضف إلى السلة
+                    </button>
+                    <button class="btn-view-full" id="modalViewFull">
+                        <i class="fas fa-external-link-alt me-2"></i>عرض التفاصيل الكاملة
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- الفوتر -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-5 mb-lg-0">
+                    <div class="footer-logo">كن<span>دي</span></div>
+                    <p>متجر الحلويات الأول في المنطقة، نقدم تشكيلة واسعة من الحلويات الشرقية والغربية المصنوعة بأيدٍ ماهرة وبأجود المكونات.</p>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-snapchat"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-5 mb-lg-0">
+                    <div class="footer-links">
+                        <h5>روابط سريعة</h5>
+                        <ul>
+                            <li><a href="home.html">الرئيسية</a></li>
+                            <li><a href="categories.html">الفئات</a></li>
+                            <li><a href="#">عروضنا</a></li>
+                            <li><a href="#">من نحن</a></li>
+                            <li><a href="#">اتصل بنا</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-5 mb-md-0">
+                    <div class="footer-links">
+                        <h5>فئات الحلويات</h5>
+                        <ul>
+                            <li><a href="#" data-category="chocolate">شوكولاتة</a></li>
+                            <li><a href="#" data-category="eastern">حلويات شرقية</a></li>
+                            <li><a href="#" data-category="western">حلويات غربية</a></li>
+                            <li><a href="#" data-category="cakes">كيك ومعجنات</a></li>
+                            <li><a href="#" data-category="healthy">حلويات صحية</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="footer-links">
+                        <h5>معلومات التواصل</h5>
+                        <ul>
+                            <li><i class="fas fa-map-marker-alt me-2"></i>الرياض، المملكة العربية السعودية</li>
+                            <li><i class="fas fa-phone me-2"></i>+966 50 000 0000</li>
+                            <li><i class="fas fa-envelope me-2"></i>info@candy-store.com</li>
+                            <li><i class="fas fa-clock me-2"></i>من 8 صباحاً حتى 10 مساءً</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>جميع الحقوق محفوظة © 2023 - متجر كاندي للحلويات</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- شريط التبويب السفلي -->
+    <nav class="tab-bar">
+        <a href="home.html" class="tab-item">
+            <i class="fas fa-home"></i>
+            <span>الرئيسية</span>
+        </a>
+        <a href="categories.html" class="tab-item active">
+            <i class="fas fa-th-large"></i>
+            <span>الفئات</span>
+        </a>
+        <a href="offers.html" class="tab-item">
+            <i class="fas fa-tag"></i>
+            <span>العروض</span>
+        </a>
+        <a href="cart.html" class="tab-item">
+            <i class="fas fa-shopping-cart"></i>
+            <span>السلة</span>
+        </a>
+        <a href="profile.html" class="tab-item">
+            <i class="fas fa-user"></i>
+            <span>حسابي</span>
+        </a>
+    </nav>
+    
+    <!-- Bootstrap JS و jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
+    
+    <script>
+        // بيانات المنتجات
+        const products = [
+            {
+                id: 1,
+                name: "شوكولاتة بلجيكية فاخرة",
+                category: "chocolate",
+                price: 45,
+                oldPrice: 55,
+                description: "شوكولاتة بلجيكية فاخرة مع حشوات متنوعة: فراولة، كراميل، بندق. تصنع من أفضل أنواع الكاكاو البلجيكي مع لمسة من الفانيليا الطبيعية.",
+                images: [
+                    "https://images.unsplash.com/photo-1511381939415-e44015466834?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1570913199992-91d07c140e7a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1544787219-7f47ccb76574?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                ],
+                details: [
+                    "مصنوعة من كاكاو بلجيكي عالي الجودة",
+                    "تحتوي على 3 حشوات مختلفة: فراولة، كراميل، بندق",
+                    "خالية من المواد الحافظة الاصطناعية",
+                    "مناسبة كهدايا في المناسبات الخاصة",
+                    "عبوة أنيقة قابلة لإعادة الإغلاق"
+                ],
+                badge: "الأكثر مبيعاً"
+            },
+            {
+                id: 2,
+                name: "بقلاوة تركية أصلية",
+                category: "eastern",
+                price: 35,
+                oldPrice: 40,
+                description: "بقلاوة تركية أصلية محشوة بالفستق الحلبي ومغمسة بالعسل الطبيعي. تتميز بطبقات رقيقة هشة ونكهة فستق غنية.",
+                images: [
+                    "https://images.unsplash.com/photo-1563241527-3004b7be0ffd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                ],
+                details: [
+                    "محشوة بالفستق الحلبي عالي الجودة",
+                    "مغموسة بعسل طبيعي 100%",
+                    "تحتوي على 40 طبقة من عجينة البقلاوة",
+                    "تقدم دافئة أو في درجة حرارة الغرفة",
+                    "تصلح كحلوى رئيسية في المناسبات"
+                ],
+                badge: "عرض خاص"
+            },
+            {
+                id: 3,
+                name: "تارت فرنسي بالفواكه",
+                category: "western",
+                price: 50,
+                description: "تارت فرنسي كلاسيكي مع طبقة كريمية وفواكه طازجة موسمية. قشرة هشة من البسكويت مع كريمة الباستري الناعمة.",
+                images: [
+                    "https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                ],
+                details: [
+                    "قاعدة بسكويت هشة محضرة يدوياً",
+                    "كريمة باستري خفيفة غير سكرية",
+                    "فواكه طازجة موسمية: فراولة، كيوي، توت أزرق",
+                    "طبقة هلام فواكه طبيعي للحفظ",
+                    "مناسبة للحفلات والمناسبات الخاصة"
+                ],
+                badge: "جديد"
+            },
+            {
+                id: 4,
+                name: "كيكة الشوكولاتة بالغاناش",
+                category: "cakes",
+                price: 65,
+                description: "كيكة شوكولاتة غنية مع طبقة غاناش سميكة وكريمة مخفوقة. تتميز بمذاق كاكاو مركز مع قوام رطب وناعم.",
+                images: [
+                    "https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                ],
+                details: [
+                    "مخبوزة من كاكاو هولندي عالي الجودة",
+                    "طبقة غاناش شوكولاتة داكنة سميكة",
+                    "كريمة مخفوقة طازجة منزوعة الدسم",
+                "تزيين بقطع شوكولاتة بيضاء وداكنة",
+                "تصلح لأعياد الميلاد والمناسبات"
+                ],
+                badge: "الأكثر طلباً"
+            },
+            {
+                id: 5,
+                name: "ماكروون فرنسي بألوان متنوعة",
+                category: "western",
+                price: 40,
+                description: "علبة تحتوي على 12 قطعة من الماكرون الفرنسي بألوان ونكهات متنوعة. قشرة خارجية هشة وداخل ناعم كريمي.",
+                images: [
+                    "https://images.unsplash.com/photo-1558326567-98ae2405596b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                ],
+                details: [
+                    "12 قطعة بألوان ونكهات مختلفة",
+                    "نكهات: فرنسي فانيليا، شوكولاتة، فراولة، ليمون",
+                    "مصنوعة من لوز مطحون ناعم",
+                    "حشوة كريمية خفيفة وغير سكرية",
+                    "عبوة هدايا أنيقة مع شريط من الساتان"
+                ],
+                badge: null
+            },
+            {
+                id: 6,
+                name: "كنافة نابلسية بالقشطة",
+                category: "eastern",
+                price: 30,
+                description: "كنافة نابلسية تقليدية محشوة بالجبنة ومحلاة بالقشطة والقطر. تقدم دافئة مع رشة من الفستق المطحون.",
+                images: [
+                    "https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                ],
+                details: [
+                    "عجينة كنافة نابلسية يدوية الصنع",
+                    "حشوة جبنة عكاوي طازجة",
+                    "قشطة بلدية محلية",
+                    "قطر منزلي مع ماء الورد",
+                    "تقدم دافئة مع سمن بلدي"
+                ],
+                badge: "تقليدي"
+            },
+            {
+                id: 7,
+                name: "تشيز كيك بالتوت الطازج",
+                category: "western",
+                price: 55,
+                description: "تشيز كيك كريمي مع قاعدة بسكويت وطبقة من التوت الطازج. قوام ناعم كريمي مع توت حامض لذيذ.",
+                images: [
+                    "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                ],
+                details: [
+                    "قاعدة بسكويت ديجستيف محمص",
+                    "حشوة جبن كريمي ناعمة",
+                    "طبقة توت طازج (توت أزرق، فراولة، توت أسود)",
+                    "هلام توت طبيعي للتزيين",
+                    "مناسبة للوجبات الخفيفة والحفلات"
+                ],
+                badge: "صحي"
+            },
+            {
+                id: 8,
+                name: "حلويات خالية من السكر",
+                category: "healthy",
+                price: 60,
+                description: "مجموعة من الحلويات الصحية المحلاة ببدائل السكر الطبيعية. مثالية لمرضى السكري ومراقبي الوزن.",
+                images: [
+                    "https://images.unsplash.com/photo-1541783245831-57d6fb0926d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                ],
+                details: [
+                    "محلاة بستيفيا طبيعي 100%",
+                    "خالية من السكر الأبيض المكرر",
+                    "مكونات عضوية معتمدة",
+                    "منخفضة السعرات الحرارية",
+                    "مناسبة لمرضى السكري ومراقبي الوزن"
+                ],
+                badge: "صحي"
+            }
+        ];
+        
+        // فئات المنتجات
+        const categories = {
+            "all": "جميع المنتجات",
+            "chocolate": "شوكولاتة",
+            "eastern": "حلويات شرقية",
+            "western": "حلويات غربية",
+            "cakes": "كيك ومعجنات",
+            "healthy": "حلويات صحية",
+            "gifts": "هدايا وتغليف"
+        };
+        
+        // تحميل المنتجات بناءً على الفئة
+        function loadProducts(category = "all") {
+            const container = document.getElementById('products-container');
+            container.innerHTML = '';
+            
+            // تحديث عنوان القسم
+            document.getElementById('current-category-title').textContent = categories[category];
+            
+            // تصفية المنتجات حسب الفئة
+            const filteredProducts = category === "all" 
+                ? products 
+                : products.filter(product => product.category === category);
+            
+            // إذا لم توجد منتجات
+            if (filteredProducts.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-cookie-bite fa-3x text-muted mb-3"></i>
+                        <h4>لا توجد منتجات في هذه الفئة حالياً</h4>
+                        <p class="text-muted">سيتم إضافة منتجات جديدة قريباً</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // عرض المنتجات
+            filteredProducts.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                
+                productCard.innerHTML = `
+                    <div class="product-img">
+                        <img src="${product.images[0]}" alt="${product.name}">
+                        ${product.badge ? `<div class="product-badge">${product.badge}</div>` : ''}
+                    </div>
+                    <div class="product-content">
+                        <h3 class="product-title" data-product-id="${product.id}">${product.name}</h3>
+                        <p class="product-description">${product.description.substring(0, 80)}...</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                ${product.oldPrice ? `<span class="old-price">${product.oldPrice} ر.س</span>` : ''}
+                                <span class="product-price">${product.price} ر.س</span>
+                            </div>
+                            <div class="product-actions">
+                                <button class="btn-quick-view" data-product-id="${product.id}">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn-view-details" data-product-id="${product.id}">
+                                    عرض التفاصيل
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(productCard);
+            });
+            
+            // إضافة مستمعي الأحداث للمنتجات الجديدة
+            addProductEventListeners();
+        }
+        
+        // عرض تفاصيل المنتج في النافذة المنبثقة
+        function showProductModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            // تحديث محتوى النافذة المنبثقة
+            document.getElementById('modalProductTitle').textContent = product.name;
+            document.getElementById('modalProductPrice').textContent = `${product.price} ر.س`;
+            document.getElementById('modalProductDescription').textContent = product.description;
+            
+            // تحديث الصور
+            const mainImage = document.getElementById('modalMainImage');
+            mainImage.src = product.images[0];
+            mainImage.alt = product.name;
+            
+            // تحديث الصور المصغرة
+            const thumbnailsContainer = document.getElementById('productThumbnails');
+            thumbnailsContainer.innerHTML = '';
+            
+            product.images.forEach((image, index) => {
+                const thumbnail = document.createElement('img');
+                thumbnail.src = image;
+                thumbnail.alt = `${product.name} - صورة ${index + 1}`;
+                thumbnail.className = `product-thumbnail ${index === 0 ? 'active' : ''}`;
+                thumbnail.addEventListener('click', () => {
+                    mainImage.src = image;
+                    // تحديث الصورة النشطة
+                    document.querySelectorAll('.product-thumbnail').forEach(thumb => {
+                        thumb.classList.remove('active');
+                    });
+                    thumbnail.classList.add('active');
+                });
+                thumbnailsContainer.appendChild(thumbnail);
+            });
+            
+            // تحديث تفاصيل المنتج
+            const detailsList = document.getElementById('modalProductDetails');
+            detailsList.innerHTML = '';
+            
+            product.details.forEach(detail => {
+                const li = document.createElement('li');
+                li.textContent = detail;
+                detailsList.appendChild(li);
+            });
+            
+            // تحديث أزرار النافذة المنبثقة
+            document.getElementById('modalAddToCart').setAttribute('data-product-id', product.id);
+            document.getElementById('modalViewFull').setAttribute('data-product-id', product.id);
+            
+            // عرض النافذة المنبثقة
+            document.getElementById('productModal').style.display = 'flex';
+        }
+        
+        // إضافة مستمعي الأحداث للمنتجات
+        function addProductEventListeners() {
+            // النقر على اسم المنتج للانتقال لصفحة التفاصيل الكاملة
+            document.querySelectorAll('.product-title').forEach(title => {
+                title.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-product-id'));
+                    // في الإصدار الكامل، سيتم توجيه المستخدم لصفحة product-details.html
+                    window.location.href = `product-details.html?id=${productId}`;
+                });
+            });
+            
+            // النقر على زر العرض السريع
+            document.querySelectorAll('.btn-quick-view').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-product-id'));
+                    showProductModal(productId);
+                });
+            });
+            
+            // النقر على زر عرض التفاصيل
+            document.querySelectorAll('.btn-view-details').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-product-id'));
+                    // في الإصدار الكامل، سيتم توجيه المستخدم لصفحة product-details.html
+                    window.location.href = `product-details.html?id=${productId}`;
+                });
+            });
+        }
+        
+        // إضافة مستمعي الأحداث للنافذة المنبثقة
+        function addModalEventListeners() {
+            // إغلاق النافذة المنبثقة
+            document.querySelector('.close-modal').addEventListener('click', function() {
+                document.getElementById('productModal').style.display = 'none';
+            });
+            
+            // إغلاق النافذة المنبثقة عند النقر خارجها
+            window.addEventListener('click', function(event) {
+                const modal = document.getElementById('productModal');
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // إضافة إلى السلة من النافذة المنبثقة
+            document.getElementById('modalAddToCart').addEventListener('click', function() {
+                const productId = parseInt(this.getAttribute('data-product-id'));
+                const product = products.find(p => p.id === productId);
+                
+                // تحديث عداد السلة
+                const cartCount = document.querySelector('.cart-count');
+                let count = parseInt(cartCount.textContent);
+                cartCount.textContent = count + 1;
+                
+                // رسالة تأكيد
+                alert(`تم إضافة ${product.name} إلى سلة التسوق!`);
+                
+                // إغلاق النافذة المنبثقة
+                document.getElementById('productModal').style.display = 'none';
+            });
+            
+            // زر عرض التفاصيل الكاملة من النافذة المنبثقة
+            document.getElementById('modalViewFull').addEventListener('click', function() {
+                const productId = parseInt(this.getAttribute('data-product-id'));
+                // في الإصدار الكامل، سيتم توجيه المستخدم لصفحة product-details.html
+                window.location.href = `product-details.html?id=${productId}`;
+            });
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        $(document).ready(function() {
+            // تحميل جميع المنتجات افتراضياً
+            loadProducts();
+            
+            // إضافة مستمعي الأحداث للفئات
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // تحديث التبويب النشط
+                    document.querySelectorAll('.category-tab').forEach(t => {
+                        t.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // تحميل المنتجات للفئة المحددة
+                    const category = this.getAttribute('data-category');
+                    loadProducts(category);
+                });
+            });
+            
+            // إضافة مستمعي الأحداث للنافذة المنبثقة
+            addModalEventListeners();
+            
+            // إضافة مستمعي الأحداث لروابط الفئات في الفوتر
+            document.querySelectorAll('.footer-links a[data-category]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const category = this.getAttribute('data-category');
+                    
+                    // تحديث التبويب النشط
+                    document.querySelectorAll('.category-tab').forEach(t => {
+                        t.classList.remove('active');
+                        if (t.getAttribute('data-category') === category) {
+                            t.classList.add('active');
+                        }
+                    });
+                    
+                    // تحميل المنتجات للفئة المحددة
+                    loadProducts(category);
+                    
+                    // التمرير لأعلى القسم
+                    window.scrollTo({
+                        top: document.querySelector('.categories-section').offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                });
+            });
+            
+            // البحث عن المنتجات
+            document.querySelector('.search-box input').addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                
+                if (searchTerm.length > 0) {
+                    const filteredProducts = products.filter(product => 
+                        product.name.toLowerCase().includes(searchTerm) || 
+                        product.description.toLowerCase().includes(searchTerm)
+                    );
+                    
+                    const container = document.getElementById('products-container');
+                    container.innerHTML = '';
+                    
+                    if (filteredProducts.length === 0) {
+                        container.innerHTML = `
+                            <div class="col-12 text-center py-5">
+                                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                                <h4>لم يتم العثور على منتجات تطابق بحثك</h4>
+                                <p class="text-muted">جرب استخدام كلمات بحث مختلفة</p>
+                            </div>
+                        `;
+                    } else {
+                        // تحديث عنوان القسم
+                        document.getElementById('current-category-title').textContent = `نتائج البحث عن: "${searchTerm}"`;
+                        
+                        // عرض المنتجات المصفاة
+                        filteredProducts.forEach(product => {
+                            const productCard = document.createElement('div');
+                            productCard.className = 'product-card';
+                            
+                            productCard.innerHTML = `
+                                <div class="product-img">
+                                    <img src="${product.images[0]}" alt="${product.name}">
+                                    ${product.badge ? `<div class="product-badge">${product.badge}</div>` : ''}
+                                </div>
+                                <div class="product-content">
+                                    <h3 class="product-title" data-product-id="${product.id}">${product.name}</h3>
+                                    <p class="product-description">${product.description.substring(0, 80)}...</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            ${product.oldPrice ? `<span class="old-price">${product.oldPrice} ر.س</span>` : ''}
+                                            <span class="product-price">${product.price} ر.س</span>
+                                        </div>
+                                        <div class="product-actions">
+                                            <button class="btn-quick-view" data-product-id="${product.id}">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn-view-details" data-product-id="${product.id}">
+                                                عرض التفاصيل
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            container.appendChild(productCard);
+                        });
+                        
+                        // إضافة مستمعي الأحداث للمنتجات الجديدة
+                        addProductEventListeners();
+                    }
+                } else {
+                    // إذا كان حقل البحث فارغاً، عرض الفئة الحالية
+                    const activeTab = document.querySelector('.category-tab.active');
+                    const category = activeTab ? activeTab.getAttribute('data-category') : 'all';
+                    loadProducts(category);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

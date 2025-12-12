@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كاندي - تفاصيل المنتج</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri&family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ff6b8b;
+            --secondary-color: #ffd166;
+            --accent-color: #a663cc;
+            --dark-color: #6a0572;
+            --light-color: #fff9ec;
+            --text-color: #333333;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --success-color: #06d6a0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'El Messiri', sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* الفقاعات المتحركة في الخلفية */
+        .bubbles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 107, 139, 0.1);
+            animation: float 15s infinite ease-in-out;
+            box-shadow: 0 0 20px rgba(255, 107, 139, 0.2);
+        }
+        
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0) rotate(0deg) scale(1); 
+            }
+            33% { 
+                transform: translateY(-30px) rotate(120deg) scale(1.1); 
+            }
+            66% { 
+                transform: translateY(20px) rotate(240deg) scale(0.9); 
+            }
+        }
+        
+        /* شريط التنقل */
+        .product-navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-brand {
+            font-family: 'Amiri', serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-brand span {
+            color: var(--primary-color);
+        }
+        
+        .nav-link {
+            color: var(--dark-color);
+            font-weight: 600;
+            margin: 0 0.8rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary-color);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        /* مسار التنقل */
+        .breadcrumb-nav {
+            max-width: 1200px;
+            margin: 1.5rem auto;
+            padding: 0 20px;
+        }
+        
+        .breadcrumb {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .breadcrumb-item {
+            margin-left: 0.5rem;
+        }
+        
+        .breadcrumb-item a {
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .breadcrumb-item a:hover {
+            color: var(--primary-color);
+        }
+        
+        .breadcrumb-item.active {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .breadcrumb-item + .breadcrumb-item::before {
+            content: "/";
+            margin-left: 0.5rem;
+            color: #999;
+        }
+        
+        /* حاوية المنتج الرئيسية */
+        .product-detail-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 20px 5rem;
+        }
+        
+        /* صف تفاصيل المنتج */
+        .product-detail-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+        
+        /* قسم معرض الصور */
+        .product-gallery-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .gallery-card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gallery-card:hover {
+            transform: translateY(-10px) rotateX(2deg);
+        }
+        
+        .gallery-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .main-image-container {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            height: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            cursor: zoom-in;
+        }
+        
+        .main-image-container:hover .main-image {
+            transform: scale(1.05);
+        }
+        
+        .image-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 700;
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .image-zoom-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .image-zoom-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .thumbnail-container {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding: 0.5rem;
+        }
+        
+        .thumbnail-item {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        
+        .thumbnail-item.active {
+            border-color: var(--primary-color);
+            transform: scale(1.1);
+        }
+        
+        .thumbnail-item:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-5px);
+        }
+        
+        .thumbnail-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* قسم معلومات المنتج */
+        .product-info-section {
+            flex: 1.2;
+            min-width: 300px;
+        }
+        
+        .info-card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-10px) rotateX(-2deg);
+        }
+        
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+        }
+        
+        .product-title {
+            font-family: 'Amiri', serif;
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        
+        .product-category {
+            display: inline-block;
+            background: rgba(255, 209, 102, 0.2);
+            color: var(--text-color);
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+        
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stars {
+            color: var(--secondary-color);
+            font-size: 1.3rem;
+        }
+        
+        .rating-value {
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        .rating-count {
+            color: #777;
+        }
+        
+        .product-price {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .current-price {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--primary-color);
+        }
+        
+        .old-price {
+            font-size: 1.8rem;
+            color: #999;
+            text-decoration: line-through;
+        }
+        
+        .discount-badge {
+            background: var(--success-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 15px;
+            font-weight: 700;
+        }
+        
+        .product-description {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+        }
+        
+        /* خيارات المنتج */
+        .product-options {
+            margin-bottom: 2.5rem;
+        }
+        
+        .option-group {
+            margin-bottom: 2rem;
+        }
+        
+        .option-label {
+            display: block;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        
+        .option-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .option-item {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .option-item:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+        }
+        
+        .option-item.selected {
+            border-color: var(--primary-color);
+            background: rgba(255, 107, 139, 0.1);
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        /* أزرار الكمية */
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        
+        .quantity-label {
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+            overflow: hidden;
+        }
+        
+        .quantity-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: transparent;
+            color: var(--dark-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quantity-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .quantity-value {
+            width: 70px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            border: none;
+            outline: none;
+        }
+        
+        /* أزرار الإجراءات */
+        .action-buttons {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-add-to-cart {
+            flex: 1;
+            padding: 1.3rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 15px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-width: 250px;
+        }
+        
+        .btn-add-to-cart:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(166, 99, 204, 0.4);
+        }
+        
+        .btn-buy-now {
+            padding: 1.3rem 2.5rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 15px;
+            border: 2px solid var(--primary-color);
+            background: transparent;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .btn-buy-now:hover {
+            background-color: rgba(255, 107, 139, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        /* أقسام إضافية للمنتج */
+        .product-tabs {
+            margin-top: 4rem;
+        }
+        
+        .tab-header {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 1.2rem 2rem;
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #777;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .tab-btn:hover {
+            color: var(--primary-color);
+        }
+        
+        .tab-btn.active {
+            color: var(--primary-color);
+        }
+        
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            right: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-color);
+            border-radius: 3px;
+        }
+        
+        .tab-content {
+            background: white;
+            border-radius: 25px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+        
+        .tab-content:hover {
+            transform: translateY(-10px);
+        }
+        
+        .tab-pane {
+            display: none;
+        }
+        
+        .tab-pane.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .ingredients-list, .nutrition-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .ingredients-list li, .nutrition-list li {
+            padding: 1rem 0;
+            border-bottom: 1px dashed #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .ingredients-list li:last-child, .nutrition-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .nutrition-value {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        /* قسم المنتجات المقترحة */
+        .related-products {
+            margin-top: 5rem;
+        }
+        
+        .section-title {
+            font-family: 'Amiri', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--dark-color);
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 50%;
+            transform: translateX(50%);
+            width: 150px;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border-radius: 5px;
+        }
+        
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        
+        .related-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.5s ease;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        
+        .related-card:hover {
+            transform: translateY(-15px) rotateY(5deg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .related-image {
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .related-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .related-card:hover .related-image img {
+            transform: scale(1.1);
+        }
+        
+        .related-content {
+            padding: 1.5rem;
+        }
+        
+        .related-title {
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+        
+        .related-price {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary-color);
+        }
+        
+        /* نافذة التكبير */
+        .zoom-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .zoom-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .zoomed-image {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 15px;
+            transform: scale(0.7);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .zoom-overlay.active .zoomed-image {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        .close-zoom {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .close-zoom:hover {
+            background: var(--primary-color);
+            transform: rotate(90deg);
+        }
+        
+        /* حلويات متحركة */
+        .floating-candy {
+            position: fixed;
+            font-size: 2.5rem;
+            opacity: 0.7;
+            z-index: -1;
+            pointer-events: none;
+            animation: floatCandy 20s infinite linear;
+        }
+        
+        @keyframes floatCandy {
+            0% { 
+                transform: translate(0, 0) rotate(0deg); 
+            }
+            25% { 
+                transform: translate(100px, 100px) rotate(90deg); 
+            }
+            50% { 
+                transform: translate(0, 200px) rotate(180deg); 
+            }
+            75% { 
+                transform: translate(-100px, 100px) rotate(270deg); 
+            }
+            100% { 
+                transform: translate(0, 0) rotate(360deg); 
+            }
+        }
+        
+        /* تذييل الصفحة */
+        .footer {
+            background: linear-gradient(135deg, var(--dark-color), #4a036d);
+            color: white;
+            padding: 3rem 0 2rem;
+            margin-top: 5rem;
+            position: relative;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+        
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .footer-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary-color);
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .footer-links a:hover {
+            color: var(--secondary-color);
+            transform: translateX(-5px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* تصميم للهواتف */
+        @media (max-width: 768px) {
+            .product-detail-row {
+                flex-direction: column;
+            }
+            
+            .product-title {
+                font-size: 2.2rem;
+            }
+            
+            .current-price {
+                font-size: 2.5rem;
+            }
+            
+            .main-image-container {
+                height: 300px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn-add-to-cart, .btn-buy-now {
+                width: 100%;
+            }
+            
+            .tab-header {
+                flex-direction: column;
+            }
+            
+            .tab-btn {
+                width: 100%;
+                text-align: right;
+            }
+            
+            .related-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .product-title {
+                font-size: 1.8rem;
+            }
+            
+            .nav-brand {
+                font-size: 1.8rem;
+            }
+            
+            .current-price {
+                font-size: 2rem;
+            }
+            
+            .main-image-container {
+                height: 250px;
+            }
+            
+            .info-card, .gallery-card, .tab-content {
+                padding: 1.5rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- الفقاعات المتحركة في الخلفية -->
+    <div class="bubbles" id="bubbles"></div>
+    
+    <!-- حلويات متحركة في الخلفية -->
+    <div class="floating-candy" style="top: 10%; left: 5%; animation-delay: 0s;">🍬</div>
+    <div class="floating-candy" style="top: 20%; left: 90%; animation-delay: 2s;">🍫</div>
+    <div class="floating-candy" style="top: 70%; left: 10%; animation-delay: 4s;">🍭</div>
+    <div class="floating-candy" style="top: 80%; left: 85%; animation-delay: 6s;">🍩</div>
+    <div class="floating-candy" style="top: 40%; left: 15%; animation-delay: 8s;">🧁</div>
+    
+    <!-- شريط التنقل -->
+    <nav class="product-navbar">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="index.html" class="nav-brand">
+                    <i class="fas fa-candy-cane"></i>
+                    كن<span>دي</span>
+                </a>
+                
+                <div class="d-none d-md-flex">
+                    <a href="index.html" class="nav-link">الرئيسية</a>
+                    <a href="products.html" class="nav-link">المنتجات</a>
+                    <a href="booking.html" class="nav-link">الحجز</a>
+                    <a href="payment.html" class="nav-link">الدفع</a>
+                    <a href="contact.html" class="nav-link">اتصل بنا</a>
+                </div>
+                
+                <div class="d-md-none">
+                    <button class="btn" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu">
+                        <i class="fas fa-bars fa-lg"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- قائمة الهاتف -->
+            <div class="collapse mt-3" id="mobileMenu">
+                <div class="d-flex flex-column">
+                    <a href="index.html" class="nav-link mb-2">الرئيسية</a>
+                    <a href="products.html" class="nav-link mb-2">المنتجات</a>
+                    <a href="booking.html" class="nav-link mb-2">الحجز</a>
+                    <a href="payment.html" class="nav-link mb-2">الدفع</a>
+                    <a href="contact.html" class="nav-link mb-2">اتصل بنا</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- مسار التنقل -->
+    <div class="breadcrumb-nav">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="index.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+            <li class="breadcrumb-item"><a href="products.html">المنتجات</a></li>
+            <li class="breadcrumb-item"><a href="products.html">الحلويات الشرقية</a></li>
+            <li class="breadcrumb-item active">مزيج الحلويات الشرقية الفاخر</li>
+        </ol>
+    </div>
+    
+    <!-- حاوية المنتج الرئيسية -->
+    <div class="product-detail-container">
+        <!-- صف تفاصيل المنتج -->
+        <div class="product-detail-row">
+            <!-- قسم معرض الصور -->
+            <section class="product-gallery-section">
+                <div class="gallery-card">
+                    <div class="image-badge">الأكثر مبيعاً</div>
+                    <div class="main-image-container">
+                        <img id="main-product-image" src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="مزيج الحلويات الشرقية الفاخر" class="main-image">
+                        <button class="image-zoom-btn" id="zoom-btn">
+                            <i class="fas fa-search-plus"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="thumbnail-container">
+                        <div class="thumbnail-item active" data-image="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80">
+                            <img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="صورة 1" class="thumbnail-img">
+                        </div>
+                        <div class="thumbnail-item" data-image="https://images.unsplash.com/photo-1558326567-98ae2405596b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80">
+                            <img src="https://images.unsplash.com/photo-1558326567-98ae2405596b?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="صورة 2" class="thumbnail-img">
+                        </div>
+                        <div class="thumbnail-item" data-image="https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80">
+                            <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="صورة 3" class="thumbnail-img">
+                        </div>
+                        <div class="thumbnail-item" data-image="https://images.unsplash.com/photo-1511381939415-e44015466834?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80">
+                            <img src="https://images.unsplash.com/photo-1511381939415-e44015466834?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="صورة 4" class="thumbnail-img">
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- قسم معلومات المنتج -->
+            <section class="product-info-section">
+                <div class="info-card">
+                    <h1 class="product-title">مزيج الحلويات الشرقية الفاخر</h1>
+                    <div class="product-category">
+                        <i class="fas fa-tag"></i> حلويات شرقية
+                    </div>
+                    
+                    <div class="product-rating">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span class="rating-value">4.5</span>
+                        <span class="rating-count">(128 تقييم)</span>
+                    </div>
+                    
+                    <div class="product-price">
+                        <div class="current-price">45.00 ر.س</div>
+                        <div class="old-price">55.00 ر.س</div>
+                        <div class="discount-badge">وفر 18%</div>
+                    </div>
+                    
+                    <p class="product-description">
+                        مزيج مميز من ألذ الحلويات الشرقية المصنوعة يدوياً بأجود المكونات الطبيعية. يحتوي على تشكيلة متنوعة تشمل البقلاوة، الكنافة، المعمول، والقطايف. كل قطعة مصنوعة بحرفية عالية وبعناية فائقة لضمان الجودة والطعم الأصيل.
+                    </p>
+                    
+                    <!-- خيارات المنتج -->
+                    <div class="product-options">
+                        <div class="option-group">
+                            <label class="option-label">اختر الحجم:</label>
+                            <div class="option-items">
+                                <div class="option-item selected" data-option="size" data-value="small">
+                                    صغير (500 جرام)
+                                </div>
+                                <div class="option-item" data-option="size" data-value="medium">
+                                    متوسط (1 كيلو)
+                                </div>
+                                <div class="option-item" data-option="size" data-value="large">
+                                    كبير (1.5 كيلو)
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="option-group">
+                            <label class="option-label">اختر النكهات:</label>
+                            <div class="option-items">
+                                <div class="option-item selected" data-option="flavor" data-value="mixed">
+                                    مزيج متنوع
+                                </div>
+                                <div class="option-item" data-option="flavor" data-value="pistachio">
+                                    فستق حلبي فقط
+                                </div>
+                                <div class="option-item" data-option="flavor" data-value="walnut">
+                                    جوز فقط
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- أزرار الكمية -->
+                    <div class="quantity-control">
+                        <div class="quantity-label">الكمية:</div>
+                        <div class="quantity-selector">
+                            <button class="quantity-btn" id="decrease-qty">-</button>
+                            <input type="text" class="quantity-value" id="quantity-value" value="1" readonly>
+                            <button class="quantity-btn" id="increase-qty">+</button>
+                        </div>
+                        <div style="color: #777; font-size: 0.9rem;">المخزون المتاح: <strong>15</strong> علبة</div>
+                    </div>
+                    
+                    <!-- أزرار الإجراءات -->
+                    <div class="action-buttons">
+                        <button class="btn-add-to-cart" id="add-to-cart-btn">
+                            <i class="fas fa-cart-plus"></i> أضف إلى السلة
+                        </button>
+                        <button class="btn-buy-now" id="buy-now-btn">
+                            <i class="fas fa-bolt"></i> شراء الآن
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <!-- أقسام إضافية للمنتج -->
+        <div class="product-tabs">
+            <div class="tab-header">
+                <button class="tab-btn active" data-tab="description">وصف المنتج</button>
+                <button class="tab-btn" data-tab="ingredients">المكونات</button>
+                <button class="tab-btn" data-tab="nutrition">القيمة الغذائية</button>
+                <button class="tab-btn" data-tab="reviews">التقييمات</button>
+            </div>
+            
+            <div class="tab-content">
+                <div class="tab-pane active" id="description">
+                    <h3 style="color: var(--dark-color); margin-bottom: 1.5rem;">تفاصيل المنتج</h3>
+                    <p style="line-height: 1.8; margin-bottom: 1.5rem;">
+                        مزيج الحلويات الشرقية الفاخر هو اختيار مثالي لمحبي الحلويات الشرقية الأصيلة. يتم تجهيز هذا المزيج بعناية فائقة باستخدام أجود أنواع المكسرات مثل الفستق الحلبي والجوز واللوز، بالإضافة إلى العسل الطبيعي والسمن البلدي الأصلي.
+                    </p>
+                    <p style="line-height: 1.8; margin-bottom: 1.5rem;">
+                        تشمل التشكيلة:
+                    </p>
+                    <ul style="line-height: 1.8; padding-right: 1.5rem; margin-bottom: 1.5rem;">
+                        <li>بقلاوة بالفستق الحلبي - طبقات رقيقة من العجين محشوة بالفستق الحلبي</li>
+                        <li>كنافة بالجبنة - كنافة طازجة محشوة بالجبنة الذائبة</li>
+                        <li>معمول بالتمر - عجينة هشة محشوة بتمر عالي الجودة</li>
+                        <li>قطايف محشوة بالجوز - مع قطر منزلي الصنع</li>
+                        <li>حلوى الجلاش - طبقات عجين رقيقة مع مكسرات متنوعة</li>
+                    </ul>
+                    <p style="line-height: 1.8;">
+                        جميع مكوناتنا طبيعية 100% وخالية من المواد الحافظة. يتم تحضير المنتج يومياً لضمان النضارة والجودة.
+                    </p>
+                </div>
+                
+                <div class="tab-pane" id="ingredients">
+                    <h3 style="color: var(--dark-color); margin-bottom: 1.5rem;">المكونات</h3>
+                    <ul class="ingredients-list">
+                        <li>طحين القمح <span>عالي الجودة</span></li>
+                        <li>سمن بلدي <span>طبيعي 100%</span></li>
+                        <li>فستق حلبي <span>من أفضل المزارع</span></li>
+                        <li>جوز <span>طازج محمص</span></li>
+                        <li>لوز <span>مقشر ومحمص</span></li>
+                        <li>عسل طبيعي <span>من منتجي العسل المحليين</span></li>
+                        <li>سكر <span>نقي</span></li>
+                        <li>ماء الورد <span>منزلي الصنع</span></li>
+                        <li>هيل <span>مطحون طازج</span></li>
+                        <li>قرفة <span>عطرية</span></li>
+                    </ul>
+                    <p style="margin-top: 1.5rem; color: var(--success-color); font-weight: 600;">
+                        <i class="fas fa-leaf"></i> جميع المكونات طبيعية وخالية من المواد الحافظة والألوان الاصطناعية
+                    </p>
+                </div>
+                
+                <div class="tab-pane" id="nutrition">
+                    <h3 style="color: var(--dark-color); margin-bottom: 1.5rem;">القيمة الغذائية (لكل 100 جرام)</h3>
+                    <ul class="nutrition-list">
+                        <li>السعرات الحرارية <span class="nutrition-value">350 سعرة</span></li>
+                        <li>الدهون <span class="nutrition-value">18 جرام</span></li>
+                        <li>الدهون المشبعة <span class="nutrition-value">4 جرام</span></li>
+                        <li>الكربوهيدرات <span class="nutrition-value">45 جرام</span></li>
+                        <li>السكريات <span class="nutrition-value">25 جرام</span></li>
+                        <li>البروتين <span class="nutrition-value">6 جرام</span></li>
+                        <li>الألياف <span class="nutrition-value">3 جرام</span></li>
+                        <li>الصوديوم <span class="nutrition-value">120 ملجرام</span></li>
+                    </ul>
+                    <p style="margin-top: 1.5rem; color: #777; font-size: 0.9rem;">
+                        * القيم التقريبية قد تختلف قليلاً حسب الدفعة
+                    </p>
+                </div>
+                
+                <div class="tab-pane" id="reviews">
+                    <h3 style="color: var(--dark-color); margin-bottom: 1.5rem;">تقييمات العملاء (128 تقييم)</h3>
+                    <div style="background: rgba(255, 209, 102, 0.1); padding: 1.5rem; border-radius: 15px; margin-bottom: 2rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                            <div class="stars">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span style="font-weight: 700; color: var(--dark-color);">4.5 من 5</span>
+                        </div>
+                        <div style="color: #666;">
+                            <i class="fas fa-comment-alt"></i> 94% من العملاء يوصون بهذا المنتج
+                        </div>
+                    </div>
+                    
+                    <div style="background: white; border: 1px solid #eee; border-radius: 15px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <div>
+                                <strong style="color: var(--dark-color);">سارة أحمد</strong>
+                                <div class="stars" style="font-size: 0.9rem;">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                            <div style="color: #777; font-size: 0.9rem;">منذ 3 أيام</div>
+                        </div>
+                        <p style="color: #666; line-height: 1.6;">
+                            منتج رائع! الطعم أصلي وجميع الحلويات طازجة. التغليف أنيق والتوصيل كان سريعاً. سأطلب مرة أخرى بالتأكيد.
+                        </p>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <button class="btn-buy-now" style="padding: 1rem 2rem;">
+                            <i class="fas fa-pen"></i> اكتب تقييماً
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- قسم المنتجات المقترحة -->
+        <div class="related-products">
+            <h2 class="section-title">منتجات ذات صلة</h2>
+            
+            <div class="related-grid" id="related-grid">
+                <!-- سيتم إضافة المنتجات المقترحة عبر الجافاسكريبت -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة تكبير الصورة -->
+    <div class="zoom-overlay" id="zoom-overlay">
+        <div class="close-zoom" id="close-zoom">
+            <i class="fas fa-times"></i>
+        </div>
+        <img id="zoomed-image" src="" alt="صورة مكبرة" class="zoomed-image">
+    </div>
+    
+    <!-- تذييل الصفحة -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3 class="footer-title">كندي</h3>
+                <p>متجر كاندي للحلويات يقدم أجود أنواع الحلويات الشرقية والغربية بأيدٍ ماهرة وبأجود المكونات.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3 class="footer-title">روابط سريعة</h3>
+                <ul class="footer-links">
+                    <li><a href="index.html"><i class="fas fa-home"></i> الرئيسية</a></li>
+                    <li><a href="products.html"><i class="fas fa-box-open"></i> المنتجات</a></li>
+                    <li><a href="booking.html"><i class="fas fa-clipboard-check"></i> الحجز</a></li>
+                    <li><a href="contact.html"><i class="fas fa-phone"></i> اتصل بنا</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3 class="footer-title">تواصل معنا</h3>
+                <ul class="footer-links">
+                    <li><a href="#"><i class="fas fa-phone"></i> +966 11 123 4567</a></li>
+                    <li><a href="#"><i class="fas fa-envelope"></i> info@candy-store.com</a></li>
+                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> الرياض، السعودية</a></li>
+                    <li><a href="#"><i class="fas fa-clock"></i> الأحد - الخميس: 9 ص - 10 م</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>جميع الحقوق محفوظة © 2023 - متجر كاندي للحلويات</p>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap JS و jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // بيانات المنتجات المقترحة
+        const relatedProducts = [
+            { 
+                id: 2, 
+                name: "كيك الشوكولاتة الفاخر", 
+                price: "85.00 ر.س",
+                image: "https://images.unsplash.com/photo-1559620192-032c64bc86af?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+            },
+            { 
+                id: 3, 
+                name: "علبة الدونات المتنوعة", 
+                price: "65.00 ر.س",
+                image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+            },
+            { 
+                id: 5, 
+                name: "شوكولاتة بلجيكية فاخرة", 
+                price: "75.00 ر.س",
+                image: "https://images.unsplash.com/photo-1511381939415-e44015466834?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+            },
+            { 
+                id: 8, 
+                name: "بقلاوة بالفستق الحلبي", 
+                price: "52.00 ر.س",
+                image: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+            }
+        ];
+        
+        // إنشاء فقاعات متحركة عشوائية
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            const colors = [
+                'rgba(255, 107, 139, 0.1)',
+                'rgba(255, 209, 102, 0.1)',
+                'rgba(166, 99, 204, 0.1)',
+                'rgba(106, 5, 114, 0.1)'
+            ];
+            
+            for (let i = 0; i < 20; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                
+                const size = Math.random() * 60 + 20;
+                const colorIndex = Math.floor(Math.random() * colors.length);
+                
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.top = `${Math.random() * 100}%`;
+                bubble.style.background = colors[colorIndex];
+                bubble.style.animationDelay = `${Math.random() * 15}s`;
+                bubble.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+        
+        // إنشاء المنتجات المقترحة
+        function createRelatedProducts() {
+            const relatedGrid = document.getElementById('related-grid');
+            
+            relatedProducts.forEach(product => {
+                const relatedCard = document.createElement('div');
+                relatedCard.className = 'related-card';
+                relatedCard.setAttribute('data-product', product.id);
+                
+                relatedCard.innerHTML = `
+                    <div class="related-image">
+                        <img src="${product.image}" alt="${product.name}">
+                    </div>
+                    <div class="related-content">
+                        <h3 class="related-title">${product.name}</h3>
+                        <div class="related-price">${product.price}</div>
+                    </div>
+                `;
+                
+                relatedGrid.appendChild(relatedCard);
+            });
+        }
+        
+        // إدارة التبويبات
+        function setupTabs() {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // إزالة النشاط من جميع الأزرار
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // إضافة النشاط للزر المحدد
+                    this.classList.add('active');
+                    
+                    // إخفاء جميع المحتويات
+                    tabPanes.forEach(pane => pane.classList.remove('active'));
+                    
+                    // إظهار المحتوى المحدد
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                    
+                    // تأثير النقر
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                });
+            });
+        }
+        
+        // إدارة معرض الصور
+        function setupGallery() {
+            const thumbnails = document.querySelectorAll('.thumbnail-item');
+            const mainImage = document.getElementById('main-product-image');
+            const zoomBtn = document.getElementById('zoom-btn');
+            const zoomOverlay = document.getElementById('zoom-overlay');
+            const closeZoom = document.getElementById('close-zoom');
+            const zoomedImage = document.getElementById('zoomed-image');
+            
+            // تغيير الصورة الرئيسية عند النقر على الصورة المصغرة
+            thumbnails.forEach(thumbnail => {
+                thumbnail.addEventListener('click', function() {
+                    // إزالة النشاط من جميع الصور المصغرة
+                    thumbnails.forEach(item => item.classList.remove('active'));
+                    
+                    // إضافة النشاط للصورة المحددة
+                    this.classList.add('active');
+                    
+                    // تغيير الصورة الرئيسية
+                    const newImage = this.getAttribute('data-image');
+                    mainImage.src = newImage;
+                    
+                    // تحديث الصورة في نافذة التكبير
+                    zoomedImage.src = newImage;
+                    
+                    // تأثير النقر
+                    this.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1.1) translateY(-5px)';
+                    }, 200);
+                });
+            });
+            
+            // تكبير الصورة
+            zoomBtn.addEventListener('click', function() {
+                zoomOverlay.classList.add('active');
+            });
+            
+            // إغلاق نافذة التكبير
+            closeZoom.addEventListener('click', function() {
+                zoomOverlay.classList.remove('active');
+            });
+            
+            // إغلاق نافذة التكبير بالنقر خارجها
+            zoomOverlay.addEventListener('click', function(e) {
+                if (e.target === zoomOverlay) {
+                    zoomOverlay.classList.remove('active');
+                }
+            });
+            
+            // تغيير الصورة في نافذة التكبير عند تغيير الصورة المصغرة
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.thumbnail-item')) {
+                    const thumbnail = e.target.closest('.thumbnail-item');
+                    const newImage = thumbnail.getAttribute('data-image');
+                    zoomedImage.src = newImage;
+                }
+            });
+        }
+        
+        // إدارة خيارات المنتج
+        function setupProductOptions() {
+            const optionItems = document.querySelectorAll('.option-item');
+            
+            optionItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const optionType = this.getAttribute('data-option');
+                    const optionValue = this.getAttribute('data-value');
+                    
+                    // إزالة التحديد من جميع الخيارات من نفس النوع
+                    const sameTypeOptions = document.querySelectorAll(`.option-item[data-option="${optionType}"]`);
+                    sameTypeOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // تحديد الخيار الحالي
+                    this.classList.add('selected');
+                    
+                    // تأثير النقر
+                    this.style.transform = 'translateY(-3px) scale(1.05)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(-3px)';
+                    }, 300);
+                });
+            });
+        }
+        
+        // إدارة أزرار الكمية
+        function setupQuantityControls() {
+            const decreaseBtn = document.getElementById('decrease-qty');
+            const increaseBtn = document.getElementById('increase-qty');
+            const quantityValue = document.getElementById('quantity-value');
+            
+            let quantity = 1;
+            
+            decreaseBtn.addEventListener('click', function() {
+                if (quantity > 1) {
+                    quantity--;
+                    quantityValue.value = quantity;
+                    
+                    // تأثير النقر
+                    this.style.transform = 'scale(0.9)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                }
+            });
+            
+            increaseBtn.addEventListener('click', function() {
+                if (quantity < 15) { // الحد الأقصى للمخزون
+                    quantity++;
+                    quantityValue.value = quantity;
+                    
+                    // تأثير النقر
+                    this.style.transform = 'scale(0.9)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                }
+            });
+        }
+        
+        // إعداد أزرار الإجراءات
+        function setupActionButtons() {
+            const addToCartBtn = document.getElementById('add-to-cart-btn');
+            const buyNowBtn = document.getElementById('buy-now-btn');
+            
+            addToCartBtn.addEventListener('click', function() {
+                // تأثير النقر
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 200);
+                
+                // الحصول على معلومات المنتج
+                const productName = document.querySelector('.product-title').textContent;
+                const quantity = document.getElementById('quantity-value').value;
+                const size = document.querySelector('.option-item.selected[data-option="size"]').textContent;
+                const flavor = document.querySelector('.option-item.selected[data-option="flavor"]').textContent;
+                
+                // عرض رسالة نجاح
+                const toast = document.createElement('div');
+                toast.style.cssText = `
+                    position: fixed;
+                    bottom: 20px;
+                    right: 20px;
+                    background: linear-gradient(135deg, var(--success-color), #06b48a);
+                    color: white;
+                    padding: 1rem 1.5rem;
+                    border-radius: 10px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                    transform: translateY(100px);
+                    opacity: 0;
+                    transition: all 0.3s ease;
+                `;
+                toast.innerHTML = `
+                    <i class="fas fa-check-circle"></i> 
+                    تمت إضافة ${quantity} × "${productName}" إلى سلة التسوق<br>
+                    <small>${size} - ${flavor}</small>
+                `;
+                document.body.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.style.transform = 'translateY(0)';
+                    toast.style.opacity = '1';
+                }, 10);
+                
+                setTimeout(() => {
+                    toast.style.transform = 'translateY(100px)';
+                    toast.style.opacity = '0';
+                    setTimeout(() => {
+                        document.body.removeChild(toast);
+                    }, 300);
+                }, 4000);
+            });
+            
+            buyNowBtn.addEventListener('click', function() {
+                // تأثير النقر
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 200);
+                
+                // في الإصدار الكامل، سيتم توجيه المستخدم إلى صفحة الدفع
+                alert('سيتم توجيهك إلى صفحة الدفع في الإصدار الكامل من التطبيق!');
+            });
+        }
+        
+        // إعداد المنتجات المقترحة
+        function setupRelatedProducts() {
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.related-card')) {
+                    const card = e.target.closest('.related-card');
+                    const productId = card.getAttribute('data-product');
+                    
+                    // في الإصدار الكامل، سيتم توجيه المستخدم إلى صفحة تفاصيل المنتج المناسب
+                    alert('سيتم توجيهك إلى صفحة تفاصيل المنتج في الإصدار الكامل من التطبيق!');
+                }
+            });
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        $(document).ready(function() {
+            // إنشاء الفقاعات
+            createBubbles();
+            
+            // إنشاء المنتجات المقترحة
+            createRelatedProducts();
+            
+            // إعداد المكونات التفاعلية
+            setupTabs();
+            setupGallery();
+            setupProductOptions();
+            setupQuantityControls();
+            setupActionButtons();
+            setupRelatedProducts();
+            
+            // تأثيرات عند التمرير على البطاقات
+            $('.gallery-card, .info-card, .tab-content, .related-card').hover(
+                function() {
+                    $(this).css('z-index', '10');
+                },
+                function() {
+                    $(this).css('z-index', '1');
+                }
+            );
+            
+            // تأثير اهتزاز البطاقات عند التمرير فوقها
+            $('.related-card').hover(
+                function() {
+                    $(this).css('animation', 'vibrate 0.3s ease');
+                },
+                function() {
+                    $(this).css('animation', '');
+                }
+            );
+            
+            // تأثيرات عند التمرير فوق الصور المصغرة
+            $('.thumbnail-item').hover(
+                function() {
+                    $(this).find('img').css('transform', 'scale(1.1)');
+                },
+                function() {
+                    $(this).find('img').css('transform', 'scale(1)');
+                }
+            );
+            
+            // تأثيرات عند النقر على خيارات المنتج
+            $('.option-item').click(function() {
+                $(this).css('animation', 'pulse 0.5s ease');
+                setTimeout(() => {
+                    $(this).css('animation', '');
+                }, 500);
+            });
+            
+            // إضافة أنيميشن خاصة
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes vibrate {
+                    0%, 100% { transform: translateY(-15px) rotateY(5deg); }
+                    25% { transform: translateY(-15px) rotateY(3deg) translateX(-2px); }
+                    75% { transform: translateY(-15px) rotateY(7deg) translateX(2px); }
+                }
+                
+                @keyframes pulse {
+                    0%, 100% { transform: translateY(-3px) scale(1.05); }
+                    50% { transform: translateY(-3px) scale(1.1); }
+                }
+                
+                .gallery-card, .info-card, .tab-content, .related-card {
+                    transition: transform 0.5s ease, box-shadow 0.5s ease;
+                }
+                
+                .main-image {
+                    transition: transform 0.8s ease;
+                }
+                
+                .thumbnail-img {
+                    transition: transform 0.3s ease;
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // تأثيرات الروابط في التذييل
+            $('.footer-links a').hover(
+                function() {
+                    $(this).find('i').css('transform', 'rotate(20deg)');
+                },
+                function() {
+                    $(this).find('i').css('transform', 'rotate(0deg)');
+                }
+            );
+            
+            // تأثير حركة للعنوان الرئيسي
+            $('.product-title').hover(
+                function() {
+                    $(this).css('letter-spacing', '2px');
+                },
+                function() {
+                    $(this).css('letter-spacing', '0');
+                }
+            );
+        });
+    </script>
+</body>
+</html>
